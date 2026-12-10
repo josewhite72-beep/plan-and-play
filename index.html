@@ -52,7 +52,38 @@ label.file input{display:none}
 .seg button{border:0;background:#fff;color:var(--brand);padding:10px 14px;min-height:44px;font-weight:bold}
 .seg button.on{background:var(--brand);color:#fff}
 .items{display:grid;gap:8px;margin-top:8px}
-.item{display:grid;grid-template-columns:64px 1fr 120px 44px;gap:8px;align-items:center}
+.item{display:grid;grid-template-columns:64px 1fr 120px 44px 44px;gap:8px;align-items:center}
+.item.warn input[type=text]:not(.emo){border-color:var(--sun);background:#fff8e6}
+.absrow{display:grid;grid-template-columns:1fr 150px 110px 44px 44px;gap:8px;align-items:center}
+.phrow{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center}
+.absrow>*,.phrow>*{min-width:0}
+.absrow input,.absrow select,.phrow input{width:100%}
+.mv{border:0;background:#eef3f1;border-radius:10px;min-height:44px;font-size:1rem;color:var(--brand);font-weight:bold}
+.warnbox{background:#fff6e0;border:1px solid #f2d48a;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:.92rem}
+.newsdesk{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap;flex:1}
+.notes{border:2px solid #e8dfb8;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;flex:1;min-width:250px;background:#fffef5}
+.notes h3{margin:0;font-size:1rem;color:var(--muted)}
+.nt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#fff;border:2px solid #efe8cf;font-size:1.15rem}
+.nt .ni{font-size:1.8rem;width:2.2rem;text-align:center}
+.nt .nk{display:block;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.nt.now{border-color:var(--sky);box-shadow:0 0 0 3px #cfe3f6}
+.nt.done{opacity:.6}
+.nt.caught{border-color:var(--ok);background:#eaf7ef;opacity:1}
+.nt.missed{border-color:var(--sun);background:#fff4d6;opacity:1}
+.tv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;flex:1;min-width:220px}
+.stopbtn{border:0;border-radius:50%;width:150px;height:150px;background:#d93a2b;color:#fff;font-size:1.7rem;font-weight:bold;box-shadow:0 8px 0 #9e2318}
+.stopbtn:active{transform:translateY(5px);box-shadow:0 3px 0 #9e2318}
+.stopbtn:disabled{background:#cdbab6;box-shadow:0 8px 0 #a89692}
+.timer{height:10px;width:200px;background:#eadfca;border-radius:6px;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--sky);width:0}
+.syls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.syl{min-width:72px;padding:14px 12px;border-radius:14px;background:#fff;border:3px solid #e2d4b3;font-size:1.6rem;font-weight:bold;text-align:center;transition:transform .08s}
+.syl.lit{background:#fff1c2;border-color:var(--sun);transform:scale(1.1)}
+.syl.stress{background:var(--sun);border-color:#c98f00;transform:scale(1.22);text-transform:uppercase}
+.count{font-size:2rem;font-weight:bold;color:var(--muted);min-height:2.4rem}
+.drum{border:0;border-radius:50%;width:170px;height:170px;background:radial-gradient(circle at 40% 35%,#ffcf6b,#e8664a);color:#fff;font-size:1.8rem;font-weight:bold;box-shadow:0 9px 0 #a8442e}
+.drum.hit{transform:translateY(6px);box-shadow:0 3px 0 #a8442e}
+.wordpic{font-size:3.6rem;line-height:1}
 .item>*{min-width:0}
 .item input[type=text],.item select{width:100%}
 .item input.emo{text-align:center;font-size:1.5rem;padding:4px;width:64px}
@@ -154,8 +185,10 @@ label.file input{display:none}
 .toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:#fff;border-radius:20px;padding:14px 22px;font-size:1.5rem;font-weight:bold;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:40;animation:pop .25s}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 @media (max-width:560px){
-  .item{grid-template-columns:50px 1fr 96px 40px;gap:6px}
-  .item input.emo{width:50px}
+  .item{grid-template-columns:46px 1fr 84px 38px 38px;gap:5px}
+  .absrow{grid-template-columns:1fr 1fr 38px 38px;gap:5px}
+  .absrow select{grid-column:1 / span 2}
+  .item input.emo{width:46px}
   .item select{padding:8px 4px;font-size:.9rem}
   .who{font-size:2.8rem}
   .rooms{grid-template-columns:repeat(2,1fr)}
@@ -221,13 +254,26 @@ label.file input{display:none}
       <div class="row" style="margin-top:10px"><button class="btn alt" id="btnAddItem">+ Agregar palabra</button></div>
     </div>
     <div class="card">
+      <h2>Palabras sin dibujo</h2>
+      <p class="note" style="margin-top:0">Vocabulario abstracto del tema (news, community, celebration…). Se usa en «¡Alto, reportero!» y «Chant del tema». Las sílabas llevan la fuerte en MAYÚSCULAS: com-MU-ni-ty. Marca «evento» si es algo que pasa en un lugar y día (parade, fair).</p>
+      <div class="items" id="absList"></div>
+      <div class="row" style="margin-top:10px"><button class="btn alt" id="btnAddAbs">+ Agregar palabra sin dibujo</button></div>
+    </div>
+    <div class="card">
+      <h2>Frases de la clase</h2>
+      <p class="note" style="margin-top:0">Oraciones modelo del planeamiento. «¡Alto, reportero!» las lee y cambia un día, lugar o evento para que el niño lo note.</p>
+      <div class="items" id="phrList"></div>
+      <div class="row" style="margin-top:10px"><button class="btn alt" id="btnAddPhr">+ Agregar frase</button></div>
+    </div>
+    <div class="card">
       <h2>Lugares (para «Busca y lleva»)</h2>
       <div class="items" id="placeList"></div>
       <div class="row" style="margin-top:10px"><button class="btn alt" id="btnAddPlace">+ Agregar lugar</button></div>
-      <p class="note">Si hay menos de 3, se usan los cuartos de una casa.</p>
+      <p class="note">Si no hay lugares, se usan los cuartos de una casa. Si hay 1 o 2, se completan con lugares de la escuela o de la casa, según los que hayas puesto.</p>
     </div>
     <div class="card">
       <h2>Juegos</h2>
+      <div class="warnbox hidden" id="gameWarn"></div>
       <div class="games" id="gameGrid"></div>
     </div>
     <div class="card">
@@ -315,6 +361,72 @@ const DICT = DICT_SRC.split(';').map(s => { const [w, e, k, u] = s.split('|'); r
 const DMAP = {}; DICT.forEach(d => { if (!DMAP[d.w]) DMAP[d.w] = d; });
 const PICKABLE = ['food','drink','toy','school','clothes','object','animal'];
 const SELLABLE = ['food','drink','toy','school','clothes','object'];
+const EVENTS_SRC = `party|🎉;parade|🚩;fair|🎪;festival|🎊;concert|🎵;contest|🏆;competition|🏆;tournament|🏆;race|🏃;field trip|🚌;celebration|🥳;carnival|🎭;picnic|🧺;birthday party|🎂;science fair|🔬;book fair|📚;talent show|🎤;sports day|🏅;graduation|🎓;wedding|💒;exhibition|🖼️;ceremony|🎗️;dance|💃;show|🎭;game|⚽;match|⚽;meeting|🗣️;trip|🚌`;
+const EVMAP = {}; EVENTS_SRC.split(';').forEach(s => { const [w, e] = s.split('|'); EVMAP[w] = { w, e }; });
+const EV_SAFE = ['party','parade','fair','festival','concert','contest','competition','tournament','field trip','celebration','carnival','picnic','birthday party','science fair','book fair','talent show','sports day','graduation','wedding','exhibition','ceremony'];
+const ABS_HINT = new Set('news report event community interview headline article idea story information opinion culture tradition holiday weekend vacation friendship health safety environment feeling emotion weather season reporter journalist neighborhood country history celebration'.split(' '));
+const ABS_SAFE = ['news','report','community','interview','headline','article','culture','tradition','holiday','weekend','vacation','friendship','health','safety','environment','feeling','emotion','reporter','journalist','neighborhood'];
+const isAbstractish = w => ABS_HINT.has(w) || !!EVMAP[w];
+/* syllables: "com-MU-ni-ty" (stressed syllable in capitals) */
+const STRESS_OVR = { computer:1, event:1, guitar:1, balloon:1, giraffe:1, umbrella:1, report:1, police:1, hotel:1, today:1, tomorrow:1, again:1, hello:1, museum:1, eleven:1, important:1, kangaroo:2, volunteer:2, afternoon:2, potato:1, tomato:1, banana:1, reporter:1, tradition:1, vacation:1, celebration:2, environment:1, exhibition:2, competition:2, ceremony:0, elephant:0, dinosaur:0, vegetable:0, family:0, animal:0, hospital:0, library:0, festival:0, carnival:0, chocolate:0, hamburger:0, basketball:0, butterfly:0, crocodile:0, telephone:0, interview:0, article:0, headline:0, neighborhood:0, journalist:0, community:1, graduation:3, together:1, delicious:1 };
+function syllabify(word) {
+  const w = word.toLowerCase().replace(/[^a-z]/g, '');
+  if (!w) return [word];
+  const isV = (c, i) => 'aeiou'.includes(c) || (c === 'y' && i > 0);
+  const groups = [];
+  for (let i = 0; i < w.length;) { if (isV(w[i], i)) { let j = i; while (j < w.length && isV(w[j], j)) j++; groups.push([i, j]); i = j; } else i++; }
+  if (groups.length > 1) { const g = groups[groups.length - 1]; if (g[0] === w.length - 1 && w.endsWith('e') && !/[^aeiou]le$/.test(w)) groups.pop(); }
+  if (groups.length > 1 && /[^aeiou]ed$/.test(w) && !/[td]ed$/.test(w)) groups.pop();
+  if (groups.length <= 1) return [w];
+  const BLEND = ['ch','sh','th','ph','wh','qu','bl','br','cl','cr','dr','fl','fr','gl','gr','pl','pr','sc','sk','sl','sm','sn','sp','st','sw','tr','tw','wr'];
+  const cuts = [];
+  for (let k = 0; k < groups.length - 1; k++) {
+    const a = groups[k][1], b = groups[k + 1][0], cons = w.slice(a, b); let cut;
+    if (cons.length <= 1) cut = a;
+    else if (cons.length === 2) cut = (cons === 'ck' || cons === 'ng') ? b : BLEND.includes(cons) ? a : a + 1;
+    else { const l2 = cons.slice(-2); cut = (cons.slice(0, 2) === 'ck' || cons.slice(0, 2) === 'ng') ? a + 2 : BLEND.includes(l2) ? b - 2 : b - 1; }
+    cuts.push(cut);
+  }
+  const out = []; let st = 0; cuts.forEach(c => { out.push(w.slice(st, c)); st = c; }); out.push(w.slice(st));
+  return out.filter(Boolean);
+}
+function stressIdx(w, n) {
+  w = w.toLowerCase();
+  if (n <= 1) return 0;
+  if (STRESS_OVR[w] != null) return Math.min(STRESS_OVR[w], n - 1);
+  if (/(tion|sion|cian|ic|ics)$/.test(w)) return n - 2;
+  if (/(ity|ety|ical|ogy|graphy|ify)$/.test(w)) return Math.max(0, n - 3);
+  if (/(ee|eer|oon|ade|ique|ette)$/.test(w)) return n - 1;
+  if (n === 3 && /[aiou]$/.test(w)) return 1;
+  if (n === 2 && /^(re|be|de|ex|pre)/.test(w)) return 1;
+  return 0;
+}
+function sylStr(word) {
+  const ws = word.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  return ws.map((x, k) => { const parts = syllabify(x); const si = k === 0 ? stressIdx(x, parts.length) : -1; return parts.map((pp, i) => i === si ? pp.toUpperCase() : pp).join('-'); }).join(' ');
+}
+function validSyl(str, word) { return !!str && str.replace(/[-\s·]/g, '').toLowerCase() === (word || '').replace(/[^a-zA-Z]/g, '').toLowerCase(); }
+function parseSyl(str) {
+  const parts = str.split(/[-\s·]+/).filter(Boolean);
+  let st = parts.findIndex(x => /[A-Z]/.test(x) && x === x.toUpperCase());
+  return { parts: parts.map(x => x.toLowerCase()), st: st < 0 ? 0 : st };
+}
+const ENG_FN = new Set('the a an is are was were i you he she it we they my your his her our their can do does did what where when who why how have has had to in on at please this that there of for with and but yesterday today'.split(' '));
+const ESP_FN = new Set('de la el los las para con que del por una es son se al lo como más su sus en y estudiantes docente actividad'.split(' '));
+function findPhrases(text) {
+  const out = [];
+  text.split(/\n+/).forEach(line => {
+    line = line.replace(/^[^:]{1,30}:\s*/, '');
+    (line.match(/[^.!?]+[.!?]?/g) || []).forEach(seg => {
+      seg = seg.trim().replace(/^[-•*\d.)\s]+/, '');
+      const ws = seg.toLowerCase().replace(/[^a-záéíóúñ'\s]/g, ' ').split(/\s+/).filter(Boolean);
+      if (ws.length < 3 || ws.length > 14) return;
+      const en = ws.filter(x => ENG_FN.has(x)).length, es = ws.filter(x => ESP_FN.has(x)).length;
+      if (en >= 2 && es === 0 && !/[áéíóúñ]/i.test(seg)) out.push(seg.length > 1 ? seg.charAt(0).toUpperCase() + seg.slice(1) : seg);
+    });
+  });
+  return [...new Set(out)].slice(0, 12);
+}
 
 /* ===================== English helpers ===================== */
 const IRREG = { child:'children', mouse:'mice', foot:'feet', tooth:'teeth', person:'people', knife:'knives', leaf:'leaves', tomato:'tomatoes', potato:'potatoes', mango:'mangoes' };
@@ -447,19 +559,29 @@ function localExtract(text) {
     found.push({ w: d.w, e: d.e, k: d.k, u: d.u });
   });
   const first = text.split('\n').map(s => s.trim()).find(Boolean) || 'My class';
+  const abs = [];
+  EV_SAFE.concat(ABS_SAFE).sort((a, b) => b.length - a.length).forEach(w => {
+    const i = t.indexOf(' ' + w + ' '), j = t.indexOf(' ' + plural(w) + ' ');
+    if ((i >= 0 || j >= 0) && !abs.some(x => x.w.includes(w))) abs.push({ w, s: sylStr(w), ev: !!EVMAP[w], pos: Math.max(i, j) });
+  });
+  abs.sort((a, b) => a.pos - b.pos).forEach(x => delete x.pos);
   return {
     v: 1, t: first.slice(0, 70), l: guessLevel(text),
     items: found.filter(x => x.k !== 'place').slice(0, 16),
-    places: found.filter(x => x.k === 'place').slice(0, 6)
+    places: found.filter(x => x.k === 'place').slice(0, 6),
+    abs: abs.slice(0, 16), phr: findPhrases(text)
   };
 }
-const AI_SYS = `You extract classroom content from an English-as-a-foreign-language lesson plan for primary school children (the plan may be in Spanish or English) so it can feed picture-based games.
+const AI_SYS = `You extract classroom content from an English-as-a-foreign-language lesson plan for primary school children (the plan may be in Spanish or English) so it can feed classroom games.
 Return ONLY a JSON object:
 {"title": short class title with grade and topic,
  "level": 1 for Pre-K/Kinder, 2 for grades 1-3, 3 for grades 4-6,
- "items": [{"word": concrete English noun in singular, lowercase, "emoji": ONE emoji that clearly shows it, "kind": one of food|drink|toy|school|clothes|object|animal, "uncountable": true if it is uncountable or always plural (milk, rice, pants, glasses)}],
- "places": [{"word": English place or room, lowercase, "emoji": one emoji}]}
-Rules: only concrete, picturable nouns from the plan's vocabulary; no verbs, adjectives, people or abstract words; 6 to 16 items; places only if the plan mentions rooms or places; never invent words that are not in the plan.`;
+ "items": [{"word": concrete English noun in singular, lowercase, "emoji": ONE emoji that clearly shows it, "kind": one of food|drink|toy|school|clothes|object|animal, "uncountable": true if uncountable or always plural (milk, rice, pants), "syllables": see below}],
+ "abstract": [{"word": other key English vocabulary of the plan that cannot be shown as one object a child can hold or point at (news, event, community, celebration, interview, feelings, jobs), lowercase, "syllables": see below, "event": true only if it names something that happens at a time and place (parade, fair, party, contest)}],
+ "places": [{"word": English place or room, lowercase, "emoji": one emoji}],
+ "phrases": [up to 12 short model sentences or questions in English copied from the plan (structures, dialogues, examples), 3 to 14 words each]}
+"syllables": the word split with hyphens and the stressed syllable in CAPITALS, for example "com-MU-ni-ty", "ba-NA-na", "CEL-e-brate", one-syllable words fully in capitals ("BALL").
+Rules: items are ONLY concrete, picturable things (food, clothes, toys, animals, school objects); everything else goes to abstract; never invent words or sentences that are not in the plan; never put the same word in two lists; up to 16 items and 16 abstract words; places only if the plan mentions them.`;
 async function callChat(url, key, model, extra, text) {
   const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 45000);
   try {
@@ -499,7 +621,20 @@ function normalizeAI(j, text) {
     return { w, e: (p.emoji || (d && d.e) || '').trim(), k: 'place' };
   });
   const lv = [1, 2, 3].includes(+j.level) ? +j.level : guessLevel(text);
-  return { v: 1, t: String(j.title || 'My class').slice(0, 70), l: lv, items: dedupe(items).slice(0, 16), places: dedupe(places).slice(0, 6) };
+  let abs = (j.abstract || []).filter(a => a && a.word).map(a => {
+    const w = String(a.word).toLowerCase().trim();
+    return { w, s: validSyl(a.syllables, w) ? String(a.syllables).trim() : sylStr(w), ev: !!a.event || !!EVMAP[w] };
+  });
+  // classify, never discard: abstract-looking words the model put among items move to abstract
+  const keep = [];
+  items.forEach((it, k) => {
+    const raw = (j.items || []).filter(i => i && i.word)[k] || {};
+    if (isAbstractish(it.w)) abs.push({ w: it.w, s: validSyl(raw.syllables, it.w) ? raw.syllables : sylStr(it.w), ev: !!EVMAP[it.w] });
+    else { if (validSyl(raw.syllables, it.w)) it.s = String(raw.syllables).trim(); keep.push(it); }
+  });
+  abs = dedupe(abs).filter(a => !keep.some(i => i.w === a.w));
+  const phr = [...new Set((j.phrases || []).map(x => String(x).trim()).filter(x => x.split(/\s+/).length >= 2 && x.length <= 120))].slice(0, 12);
+  return { v: 1, t: String(j.title || 'My class').slice(0, 70), l: lv, items: dedupe(keep).slice(0, 16), places: dedupe(places).slice(0, 6), abs: abs.slice(0, 16), phr: phr.length ? phr : findPhrases(text) };
 }
 function dedupe(a) { const s = new Set(); return a.filter(x => { if (s.has(x.w)) return false; s.add(x.w); return true; }); }
 
@@ -507,7 +642,7 @@ $('btnLocal').onclick = () => {
   const text = $('planText').value.trim();
   if (!text) return status('Primero pega o sube tu planeamiento.', true);
   const p = localExtract(text);
-  if (p.items.length < 3) return status('Encontré solo ' + p.items.length + ' palabras con dibujo. Prueba con IA o agrégalas a mano en el siguiente paso.', true), openReview(p);
+  if (p.items.length < 3) return status('Encontré ' + p.items.length + ' palabras con dibujo, ' + p.abs.length + ' sin dibujo y ' + p.phr.length + ' frases. Con IA saldrán más; también puedes agregarlas a mano.', true), openReview(p);
   status(''); openReview(p);
 };
 $('btnAI').onclick = async () => {
@@ -539,9 +674,10 @@ const LEVEL_NOTE = {
   2: 'Pedidos con números (two bananas), dos pistas y frases cortas.',
   3: 'Pedidos de dos cosas, tres pistas y oraciones completas.'
 };
-function openReview(p) { S.pack = p; store.set('lastPack', p); renderReview(); show('review'); }
+function fixPack(p) { p.items = p.items || []; p.places = p.places || []; p.abs = p.abs || []; p.phr = p.phr || []; return p; }
+function openReview(p) { S.pack = fixPack(p); store.set('lastPack', p); renderReview(); show('review'); }
 function rowEditor(list, x, isPlace, rerender) {
-  const r = el('div', { class: 'item' + (x.e ? '' : ' bad') });
+  const r = el('div', { class: 'item' + (x.e ? '' : ' bad') + (!isPlace && isAbstractish(x.w) ? ' warn' : '') });
   const emo = el('input', { type: 'text', class: 'emo', value: x.e || '', 'aria-label': 'Emoji', placeholder: '?' });
   const w = el('input', { type: 'text', value: x.w, 'aria-label': 'Palabra en inglés', placeholder: 'word' });
   emo.oninput = () => { x.e = emo.value.trim(); r.classList.toggle('bad', !x.e); save(); };
@@ -557,7 +693,11 @@ function rowEditor(list, x, isPlace, rerender) {
     [['food','comida'],['drink','bebida'],['toy','juguete'],['school','escolar'],['clothes','ropa'],['object','objeto'],['animal','animal']].forEach(([v, t]) => sel.append(el('option', { value: v }, t)));
     sel.value = x.k; sel.onchange = () => { x.k = sel.value; save(); renderGames(); };
     r.append(sel);
-  } else r.append(el('span'));
+    r.append(el('button', { class: 'mv', title: 'Mover a «sin dibujo»', 'aria-label': 'Mover a palabras sin dibujo', onclick: () => {
+      list.splice(list.indexOf(x), 1);
+      if (x.w) S.pack.abs.push({ w: x.w, s: x.s && validSyl(x.s, x.w) ? x.s : sylStr(x.w), ev: !!EVMAP[x.w] });
+      save(); rerender(); } }, '↓'));
+  } else r.append(el('span'), el('span'));
   r.append(el('button', { class: 'del', 'aria-label': 'Quitar', onclick: () => { list.splice(list.indexOf(x), 1); save(); rerender(); } }, '✕'));
   return r;
 }
@@ -572,10 +712,41 @@ function renderReview() {
   p.items.forEach(x => il.append(rowEditor(p.items, x, false, renderReview)));
   const pl = $('placeList'); pl.innerHTML = '';
   p.places.forEach(x => pl.append(rowEditor(p.places, x, true, renderReview)));
+  const al = $('absList'); al.innerHTML = '';
+  p.abs.forEach(x => al.append(absRow(x)));
+  const fl = $('phrList'); fl.innerHTML = '';
+  p.phr.forEach((t, k) => fl.append(phrRow(k)));
   renderGames();
+}
+function absRow(x) {
+  const p = S.pack;
+  const r = el('div', { class: 'absrow' });
+  const w = el('input', { type: 'text', value: x.w, 'aria-label': 'Palabra en inglés', placeholder: 'word' });
+  const sy = el('input', { type: 'text', value: x.s || '', 'aria-label': 'Sílabas', placeholder: 'com-MU-ni-ty' });
+  const sel = el('select', { 'aria-label': 'Tipo' }, el('option', { value: '0' }, 'palabra'), el('option', { value: '1' }, 'evento 🎉'));
+  sel.value = x.ev ? '1' : '0';
+  w.onchange = () => { x.w = w.value.toLowerCase().trim(); if (!validSyl(x.s, x.w)) { x.s = sylStr(x.w); sy.value = x.s; } if (EVMAP[x.w]) { x.ev = true; sel.value = '1'; } save(); };
+  sy.onchange = () => { x.s = sy.value.trim(); save(); };
+  sel.onchange = () => { x.ev = sel.value === '1'; save(); };
+  r.append(w, sy, sel,
+    el('button', { class: 'mv', title: 'Mover a «con dibujo»', 'aria-label': 'Mover a palabras con dibujo', onclick: () => {
+      p.abs.splice(p.abs.indexOf(x), 1);
+      const d = DMAP[x.w] || EVMAP[x.w];
+      p.items.push({ w: x.w, e: d ? d.e : '', k: DMAP[x.w] ? DMAP[x.w].k : 'object', u: DMAP[x.w] ? DMAP[x.w].u : false, s: x.s });
+      save(); renderReview(); } }, '↑'),
+    el('button', { class: 'del', 'aria-label': 'Quitar', onclick: () => { p.abs.splice(p.abs.indexOf(x), 1); save(); renderReview(); } }, '✕'));
+  return r;
+}
+function phrRow(k) {
+  const p = S.pack;
+  const inp = el('input', { type: 'text', value: p.phr[k], 'aria-label': 'Frase', placeholder: 'The parade was in the park on Friday.' });
+  inp.onchange = () => { p.phr[k] = inp.value.trim(); save(); };
+  return el('div', { class: 'phrow' }, inp, el('button', { class: 'del', 'aria-label': 'Quitar', onclick: () => { p.phr.splice(k, 1); save(); renderReview(); } }, '✕'));
 }
 $('btnAddItem').onclick = () => { S.pack.items.push({ w: '', e: '', k: 'object', u: false }); save(); renderReview(); const ins = $('itemList').querySelectorAll('input:not(.emo)'); ins[ins.length - 1].focus(); };
 $('btnAddPlace').onclick = () => { S.pack.places.push({ w: '', e: '', k: 'place' }); save(); renderReview(); const ins = $('placeList').querySelectorAll('input:not(.emo)'); ins[ins.length - 1].focus(); };
+$('btnAddAbs').onclick = () => { S.pack.abs.push({ w: '', s: '', ev: false }); save(); renderReview(); const ins = $('absList').querySelectorAll('input'); ins[ins.length - 2].focus(); };
+$('btnAddPhr').onclick = () => { if (S.pack.phr.length >= 12) { toast('Máximo 12 frases'); return; } S.pack.phr.push(''); save(); renderReview(); const ins = $('phrList').querySelectorAll('input'); ins[ins.length - 1].focus(); };
 $('btnBackHome').onclick = () => show('home');
 $('btnBig').onclick = () => setBig(!S.big);
 $('btnBig2').onclick = () => setBig(!S.big);
@@ -586,25 +757,47 @@ const GAMES = [
   { id: 'store', e: '🏪', n: 'La fonda', en: 'The Shop', d: 'Escucha el pedido del cliente, arma la bandeja y entrégala.', need: p => usable(p, SELLABLE).length >= 3, why: 'Necesita 3 palabras de comida, bebida, ropa, juguetes, útiles u objetos.' },
   { id: 'find', e: '🏠', n: 'Busca y lleva', en: 'Find and Bring', d: 'Alguien necesita algo: búscalo en los lugares y llévaselo.', need: p => usable(p, PICKABLE).length >= 3, why: 'Necesita 3 palabras con dibujo.' },
   { id: 'detective', e: '🔎', n: 'Detective', en: 'Who Is It?', d: 'Escucha la descripción y encuentra a la persona. Practica colores, ropa y pelo.', need: () => true },
-  { id: 'pairs', e: '🤝', n: 'Recados en pareja', en: 'Partner Errands', d: 'Uno ve la tarjeta y la dice en inglés; el otro lo hace en el cuarto (in, on, under).', need: p => usable(p, PICKABLE).length >= 2, why: 'Necesita 2 palabras con dibujo.' }
+  { id: 'pairs', e: '🤝', n: 'Recados en pareja', en: 'Partner Errands', d: 'Uno ve la tarjeta y la dice en inglés; el otro lo hace en el cuarto (in, on, under).', need: p => usable(p, PICKABLE).length >= 2, why: 'Necesita 2 palabras con dibujo.' },
+  { id: 'reporter', e: '📰', n: '¡Alto, reportero!', en: 'Stop the Reporter!', d: 'Escucha la noticia y pulsa STOP cuando no coincida con las notas. Usa eventos, lugares, días y las frases de la clase.', need: () => true },
+  { id: 'chant', e: '🥁', n: 'Chant del tema', en: 'Word Beat', d: 'Las palabras suenan al ritmo; toca el tambor en la sílaba fuerte. Sirve con palabras con y sin dibujo.', need: p => allWords(p).length >= 4, why: 'Necesita 4 palabras (con o sin dibujo).' }
 ];
+function allWords(p) {
+  const list = p.items.filter(x => x.w && x.e).map(x => ({ w: x.w, e: x.e, s: x.s })).concat((p.abs || []).filter(x => x.w).map(x => ({ w: x.w, e: (EVMAP[x.w] || {}).e || '', s: x.s })));
+  return dedupe(list).map(x => ({ w: x.w, e: x.e, s: validSyl(x.s, x.w) ? x.s : sylStr(x.w) }));
+}
 function gameCards(target, forStudent) {
   target.innerHTML = '';
   GAMES.forEach(g => {
     const ok = g.need(S.pack);
+    if (forStudent && !ok) return;
     const b = el('button', { class: 'game', onclick: () => startGame(g.id) },
       el('div', { class: 'gi' }, g.e), el('b', null, forStudent ? g.en : g.n),
       el('span', null, forStudent ? '' : (ok ? g.d : g.why)));
     b.disabled = !ok; target.append(b);
   });
 }
-function renderGames() { gameCards($('gameGrid'), false); $('revSub').textContent = S.pack.items.filter(i => i.e).length + ' palabras con dibujo'; }
+function renderGames() {
+  const p = S.pack;
+  gameCards($('gameGrid'), false);
+  $('revSub').textContent = p.items.filter(i => i.e).length + ' con dibujo · ' + p.abs.length + ' sin dibujo · ' + p.phr.length + ' frases';
+  const n = usable(p, PICKABLE).length, w = $('gameWarn');
+  w.classList.toggle('hidden', n >= 3);
+  w.textContent = 'Este planeamiento tiene ' + (n === 0 ? 'ninguna palabra' : n === 1 ? 'solo 1 palabra' : 'solo ' + n + ' palabras') + ' con dibujo. Te recomiendo «¡Alto, reportero!» y «Chant del tema», que funcionan con palabras abstractas y frases.';
+}
 
 /* ===================== share link ===================== */
 const b64u = bytes => { let s = ''; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = str => { str = str.replace(/-/g, '+').replace(/_/g, '/'); const s = atob(str); return Uint8Array.from(s, c => c.charCodeAt(0)); };
-function slimPack(p) { return { v: 1, t: p.t, l: p.l, i: p.items.filter(x => x.e && x.w).map(x => [x.w, x.e, x.k, x.u ? 1 : 0]), p: p.places.filter(x => x.e && x.w).map(x => [x.w, x.e]) }; }
-function fatPack(s) { return { v: 1, t: s.t, l: s.l, items: s.i.map(a => ({ w: a[0], e: a[1], k: a[2], u: !!a[3] })), places: (s.p || []).map(a => ({ w: a[0], e: a[1], k: 'place' })) }; }
+function slimPack(p) { return { v: 1, t: p.t, l: p.l, i: p.items.filter(x => x.e && x.w).map(x => { const a = [x.w, x.e, x.k, x.u ? 1 : 0]; if (x.s && x.s !== sylStr(x.w)) a.push(x.s); return a; }), p: p.places.filter(x => x.e && x.w).map(x => [x.w, x.e]), a: (p.abs || []).filter(x => x.w).map(x => { const a = [x.w, x.ev ? 1 : 0]; if (x.s && x.s !== sylStr(x.w)) a.push(x.s); return a; }), f: (p.phr || []).filter(Boolean).slice(0, 12) }; }
+function fatPack(s) {
+  const p = fatPack0(s);
+  if (!s.a) { // links made before abstract words existed: reclassify
+    p.abs = p.items.filter(x => isAbstractish(x.w)).map(x => ({ w: x.w, ev: !!EVMAP[x.w], s: sylStr(x.w) }));
+    p.items = p.items.filter(x => !isAbstractish(x.w));
+  }
+  return p;
+}
+function fatPack0(s) { return { v: 1, t: s.t, l: s.l, items: s.i.map(a => ({ w: a[0], e: a[1], k: a[2], u: !!a[3], s: a[4] || sylStr(a[0]) })), places: (s.p || []).map(a => ({ w: a[0], e: a[1], k: 'place' })), abs: (s.a || []).map(a => ({ w: a[0], ev: !!a[1], s: a[2] || sylStr(a[0]) })), phr: s.f || [] }; }
 async function encodePack(p) {
   const bytes = new TextEncoder().encode(JSON.stringify(slimPack(p)));
   if ('CompressionStream' in window) {
@@ -635,20 +828,20 @@ $('btnShare').onclick = async () => {
 let G = null; // current game state
 function startGame(id) {
   sfx.tap();
-  S.showText = S.pack.l > 1;
+  S.showText = S.pack.l > 1 && id !== 'reporter';
   const g = GAMES.find(x => x.id === id);
   $('gTitle').textContent = (S.student ? g.en : g.n) + ' · ' + S.pack.t;
   show('game');
-  ({ store: Store, find: Find, detective: Detective, pairs: Pairs })[id].start();
+  ({ store: Store, find: Find, detective: Detective, pairs: Pairs, reporter: Reporter, chant: Chant })[id].start();
 }
 function dots(n, i) { const d = $('gDots'); d.innerHTML = ''; for (let k = 0; k < n; k++) d.append(el('i', { class: k < i ? 'done' : k === i ? 'now' : '' })); }
-function exitGame() { try { speechSynthesis.cancel(); } catch (e) {} G = null; show(S.student ? 'student' : 'review'); }
+function exitGame() { try { speechSynthesis.cancel(); } catch (e) {} if (G && G.cleanup) G.cleanup(); G = null; show(S.student ? 'student' : 'review'); }
 $('gBack').onclick = exitGame;
 $('gText').onclick = () => { S.showText = !S.showText; document.querySelectorAll('.bubble').forEach(b => b.classList.toggle('hide-text', !S.showText)); };
 document.addEventListener('keydown', e => {
   if ($('game').classList.contains('hidden')) return;
   if (e.key === 'Escape') exitGame();
-  if (e.key === ' ' && G && G.line && e.target === document.body) { e.preventDefault(); speak(G.line); }
+  if (e.key === ' ' && G && e.target.tagName !== 'INPUT') { e.preventDefault(); if (G.onSpace) G.onSpace(); else if (G.line) speak(G.line); }
 });
 function bubble(who, line, pics) {
   const b = el('div', { class: 'bubble' + (S.showText ? '' : ' hide-text') },
@@ -749,9 +942,18 @@ const Store = {
 
 /* ===================== GAME 2: FIND AND BRING ===================== */
 const HOUSE = [{ w: 'kitchen', e: '🍳' }, { w: 'bedroom', e: '🛏️' }, { w: 'living room', e: '🛋️' }, { w: 'bathroom', e: '🛁' }];
+const SCHOOL = [{ w: 'classroom', e: '🏫' }, { w: 'library', e: '📚' }, { w: 'playground', e: '🛝' }, { w: 'cafeteria', e: '🥪' }];
+const HOUSE_WORDS = ['kitchen','bedroom','living room','bathroom','dining room','garden','garage'];
+function gamePlaces(p) {
+  const given = dedupe(p.places.filter(x => x.e && x.w));
+  if (given.length >= 3) return given.slice(0, 4);
+  if (!given.length) return HOUSE;
+  const base = given.some(g => HOUSE_WORDS.includes(g.w)) ? HOUSE : SCHOOL;
+  return given.concat(base.filter(b => !given.some(g => g.w === b.w || g.e === b.e))).slice(0, 4);
+}
 const Find = {
   start() {
-    const places = (S.pack.places.filter(p => p.e && p.w).length >= 3 ? S.pack.places.filter(p => p.e && p.w) : HOUSE).slice(0, 4);
+    const places = gamePlaces(S.pack);
     const things = shuffle(usable(S.pack, PICKABLE)).slice(0, Math.min(8, places.length * 2));
     const where = {}; things.forEach((t, k) => where[t.w] = places[k % places.length].w);
     G = { places, things, where, i: 0, got: [], need: [], tries: 0, firstTry: 0, happy: [], open: null, line: '' };
@@ -1028,12 +1230,217 @@ const Pairs = {
   }
 };
 
+/* ===================== shared: speak and then continue ===================== */
+function speakThen(t, cb, rate) {
+  let done = false; const fin = () => { if (done) return; done = true; cb(); };
+  const r = rate || (S.pack && S.pack.l === 1 ? 0.8 : 0.9);
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; if (VOICE) u.voice = VOICE; u.rate = r;
+    u.onend = fin; u.onerror = fin; speechSynthesis.speak(u);
+  } catch (e) {}
+  setTimeout(fin, 1200 + t.split(/\s+/).length * 520 / r);
+}
+
+/* ===================== GAME 5: STOP THE REPORTER ===================== */
+const WHO = [['Ana', '👧'], ['Luis', '👦'], ['Ms. Rios', '👩‍🏫'], ['Mr. Perez', '👨‍🏫'], ['Sofia', '👧'], ['Carlos', '👦'], ['the students', '🧑‍🤝‍🧑'], ['the principal', '👩‍💼']].map(([w, e]) => ({ w, e }));
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map(w => ({ w, e: '📅' }));
+const DEF_EVENTS = ['party', 'parade', 'fair', 'concert', 'contest', 'field trip', 'talent show', 'sports day'].map(w => ({ w, e: EVMAP[w].e }));
+const REP_PLACES = SCHOOL.concat([{ w: 'park', e: '🏞️' }]);
+const Reporter = {
+  start() {
+    const p = S.pack;
+    const ev = dedupe((p.abs || []).filter(a => a.ev && a.w).map(a => ({ w: a.w, e: (EVMAP[a.w] || {}).e || '🗓️' })));
+    const evs = ev.length >= 3 ? ev : ev.concat(DEF_EVENTS.filter(d => !ev.some(x => x.w === d.w))).slice(0, Math.max(5, ev.length));
+    const given = dedupe(p.places.filter(x => x.w && x.e));
+    const places = given.concat(REP_PLACES.filter(r => !given.some(g => g.w === r.w))).slice(0, Math.max(5, given.length));
+    const pools = { what: evs, where: places, when: DAYS, who: WHO };
+    const cands = (p.phr || []).map(t => this.token(t, pools)).filter(Boolean);
+    G = { pools, cands, i: 0, caught: 0, wrongTotal: 0, token: 0, line: '', cleanup: () => { G.token++; clearTimeout(G.tm); clearInterval(G.bar); } };
+    this.story();
+  },
+  token(text, pools) {
+    for (const type of ['when', 'where', 'what']) {
+      for (const v of pools[type]) {
+        const re = new RegExp('\\b' + v.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+        if (re.test(text)) return { text, type, val: v, re };
+      }
+    }
+    return null;
+  },
+  story() {
+    if (G.i >= 3) return finish('Great reporting!', '📰'.repeat(Math.max(1, G.caught)), G.caught + ' de ' + G.wrongTotal + ' errores atrapados.', () => this.start());
+    dots(3, G.i);
+    const l = S.pack.l, P = G.pools;
+    const f = { what: pick(P.what), where: pick(P.where), when: pick(P.when), who: pick(P.who) };
+    const past = l > 1;
+    const lines = [
+      { key: 'what', truth: f.what, make: v => (past ? 'There was ' : 'There is ') + art(v.w) + ' ' + v.w + ' at our school.' },
+      { key: 'where', truth: f.where, make: v => (past ? 'It was in the ' : 'It is in the ') + v.w + '.' },
+      { key: 'when', truth: f.when, make: v => (past ? 'It was on ' : 'It is on ') + v.w + '.' }
+    ];
+    if (l > 1) lines.push({ key: 'who', truth: f.who, make: v => cap(v.w) + ' organized it.' });
+    if (G.cands.length) {
+      const c = G.cands[G.i % G.cands.length];
+      lines.push({ key: c.type, truth: c.val, quote: true, make: v => c.text.replace(c.re, v.w) });
+    }
+    const nWrong = l === 1 ? 1 : 1 + rnd(2);
+    shuffle(lines.map((_, k) => k)).slice(0, nWrong).forEach(k => {
+      const L = lines[k]; L.said = pick(P[L.key].filter(v => v.w !== L.truth.w));
+    });
+    lines.forEach(L => { if (!L.said) L.said = L.truth; if (L.said !== L.truth) G.wrongTotal++; });
+    G.lines = lines; G.li = 0; this.render();
+  },
+  render() {
+    const st = $('stage'); st.innerHTML = '';
+    st.append(bubble('🧑‍💼', S.pack.l === 1 ? 'Read your notes. Then press Start.' : 'Read your notes first. Then listen to the news and press STOP if I make a mistake!'));
+    G.line = $('stage').querySelector('.txt').textContent;
+    $('stage').querySelector('.bubble').classList.remove('hide-text');
+    const KEY = { what: 'What', where: 'Where', when: 'When', who: 'Who' };
+    const notes = el('div', { class: 'notes' }, el('h3', null, '🗒️ My notes'));
+    G.lines.forEach((L, k) => notes.append(el('div', { class: 'nt', id: 'note' + k },
+      el('span', { class: 'ni' }, L.truth.e), el('span', null, el('span', { class: 'nk' }, (L.quote ? '💬 ' : '') + KEY[L.key]), L.truth.w))));
+    const stop = el('button', { class: 'stopbtn', id: 'stopBtn', disabled: '', onclick: () => this.stop() }, '✋ STOP');
+    const go = el('button', { class: 'btn sun', id: 'goBtn', onclick: () => { $('goBtn').classList.add('hidden'); stop.disabled = false; this.play(); } }, '▶ Start the news');
+    const tv = el('div', { class: 'tv' }, go, stop, el('div', { class: 'timer' }, el('i', { id: 'timerBar' })));
+    st.append(el('div', { class: 'newsdesk' }, notes, tv));
+    G.onSpace = () => { if (G.open) this.stop(); };
+    speak(G.line);
+  },
+  play() {
+    const tok = ++G.token, L = G.lines[G.li];
+    document.querySelectorAll('.nt').forEach((n, k) => n.classList.toggle('now', k === G.li));
+    const text = L.make(L.said);
+    G.line = text; G.open = true;
+    const b = document.querySelector('.bubble'); b.querySelector('.txt').textContent = text;
+    b.classList.toggle('hide-text', !S.showText);
+    b.querySelector('.say').onclick = () => speak(text);
+    const W = S.pack.l === 1 ? 3200 : S.pack.l === 2 ? 2600 : 2200;
+    speakThen(text, () => {
+      if (tok !== G.token) return;
+      const t0 = Date.now(), bar = $('timerBar');
+      clearInterval(G.bar);
+      G.bar = setInterval(() => { if (bar) bar.style.width = Math.min(100, (Date.now() - t0) / W * 100) + '%'; }, 60);
+      G.tm = setTimeout(() => { if (tok === G.token) this.resolve(false); }, W);
+    });
+  },
+  stop() { if (!G.open) return; sfx.tap(); this.resolve(true); },
+  resolve(stopped) {
+    G.open = false; const tok = ++G.token; clearTimeout(G.tm); clearInterval(G.bar);
+    try { speechSynthesis.cancel(); } catch (e) {}
+    const bar = $('timerBar'); if (bar) bar.style.width = '0';
+    const L = G.lines[G.li], wrong = L.said !== L.truth, note = $('note' + G.li);
+    note.classList.remove('now'); note.classList.add('done');
+    let msg = null;
+    if (stopped && wrong) { G.caught++; sfx.ok(); note.classList.add('caught'); toast('✋ Good catch!'); msg = 'Good catch! Not ' + L.said.w + '. ' + L.make(L.truth); }
+    else if (stopped && !wrong) { sfx.soft(); msg = "Let's check the notes: " + L.truth.w + '. ' + L.make(L.truth) + " That's right!"; }
+    else if (!stopped && wrong) { sfx.soft(); note.classList.add('missed'); msg = 'Oops, wait! My notes say ' + L.truth.w + '. ' + L.make(L.truth); }
+    const next = () => {
+      if (tok !== G.token) return;
+      G.li++;
+      if (G.li < G.lines.length) return this.play();
+      $('stopBtn').disabled = true; G.i++;
+      setTimeout(() => { if (G && tok === G.token) this.story(); }, 900);
+    };
+    if (msg) {
+      const b = document.querySelector('.bubble'); b.querySelector('.txt').textContent = msg; b.classList.remove('hide-text');
+      speakThen(msg, () => setTimeout(next, 500));
+    } else setTimeout(next, 500);
+  }
+};
+
+/* ===================== GAME 6: WORD BEAT (CHANT) ===================== */
+const Chant = {
+  start() {
+    const all = shuffle(allWords(S.pack));
+    const multi = all.filter(x => parseSyl(x.s).parts.length > 1), single = all.filter(x => parseSyl(x.s).parts.length === 1);
+    const list = multi.concat(single).slice(0, 8);
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+    G = { list, i: 0, hits: 0, retry: false, token: 0, taps: [], listening: false, line: '', cleanup: () => { G.token++; (G.timers || []).forEach(clearTimeout); } };
+    G.onSpace = () => this.tap();
+    this.next();
+  },
+  next() {
+    (G.timers || []).forEach(clearTimeout); G.timers = [];
+    if (G.i >= G.list.length) return finish('Great rhythm!', '🥁'.repeat(Math.max(1, G.hits)), G.hits + ' de ' + G.list.length + ' palabras en el ritmo.', () => this.start());
+    dots(G.list.length, G.i);
+    const W = G.list[G.i], sy = parseSyl(W.s);
+    G.cur = W; G.sy = sy; G.line = W.w;
+    const st = $('stage'); st.innerHTML = '';
+    const boxes = el('div', { class: 'syls' });
+    sy.parts.forEach((pp, k) => boxes.append(el('div', { class: 'syl', id: 'syl' + k }, pp)));
+    st.append(el('div', { class: 'center' },
+      W.e ? el('div', { class: 'wordpic' }, W.e) : null,
+      el('div', { style: 'font-size:1.6rem;font-weight:bold' }, S.showText ? W.w : '🔊'),
+      boxes,
+      el('div', { class: 'count', id: 'count' }),
+      el('button', { class: 'drum', id: 'drum', 'aria-label': 'Drum', onclick: () => this.tap() }, '🥁 TAP'),
+      el('p', { class: 'role', id: 'hint' }, 'Say it with me and tap the drum on the strong part!'),
+      el('div', { class: 'actions' }, el('button', { class: 'btn alt', onclick: () => this.play(G.retry) }, '🔁 Again'))));
+    G.timers.push(setTimeout(() => this.play(false), 500));
+  },
+  click(time, f, vol, dur) {
+    if (!AC) return;
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(f, time); o.frequency.exponentialRampToValueAtTime(f * 0.5, time + dur);
+    g.gain.setValueAtTime(vol, time); g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+    o.connect(g); g.connect(AC.destination); o.start(time); o.stop(time + dur + 0.02);
+  },
+  play(accent) {
+    const tok = ++G.token; G.listening = false; G.taps = [];
+    (G.timers || []).forEach(clearTimeout); G.timers = [];
+    document.querySelectorAll('.syl').forEach(b => b.classList.remove('lit', 'stress'));
+    const W = G.cur, n = G.sy.parts.length, stI = G.sy.st;
+    speakThen(W.w, () => {
+      if (!G || tok !== G.token) return;
+      const bpm = [0, 72, 84, 96][S.pack.l] || 84, beat = 60 / bpm;
+      const now = AC ? AC.currentTime : performance.now() / 1000;
+      const t0 = now + 0.25; G.t0 = t0; G.beat = beat; G.listening = true;
+      const total = 2 + n;
+      for (let b = 0; b < total; b++) {
+        const time = t0 + b * beat, k = b - 2;
+        if (k < 0) this.click(time, 520, 0.18, 0.08);
+        else this.click(time, (accent && k === stI) ? 180 : 330, (accent && k === stI) ? 0.5 : 0.22, (accent && k === stI) ? 0.22 : 0.1);
+        G.timers.push(setTimeout(() => {
+          if (!G || tok !== G.token) return;
+          const c = $('count'); if (c) c.textContent = k < 0 ? ['1', '2'][b] : '';
+          document.querySelectorAll('.syl').forEach((x, j) => x.classList.toggle('lit', j === k));
+        }, Math.max(0, (time - now) * 1000)));
+      }
+      G.timers.push(setTimeout(() => { if (G && tok === G.token) this.evaluate(); }, (t0 + total * beat - now) * 1000 + 150));
+    }, 0.75);
+  },
+  tap() {
+    const d = $('drum'); if (d) { d.classList.add('hit'); setTimeout(() => d.classList.remove('hit'), 120); }
+    this.click(AC ? AC.currentTime : 0, 150, 0.45, 0.18);
+    if (G.listening) G.taps.push(AC ? AC.currentTime : performance.now() / 1000);
+  },
+  evaluate() {
+    G.listening = false;
+    document.querySelectorAll('.syl').forEach(b => b.classList.remove('lit'));
+    const target = G.t0 + (2 + G.sy.st) * G.beat, win = Math.min(0.24, G.beat * 0.45);
+    const hit = G.taps.some(t => Math.abs(t - target) <= win);
+    const sb = $('syl' + G.sy.st); if (sb) sb.classList.add('stress');
+    const shown = G.sy.parts.map((x, k) => k === G.sy.st ? x.toUpperCase() : x).join('-');
+    if (hit) {
+      sfx.ok(); if (!G.retry) G.hits++; toast('🥁 Yes!');
+      $('hint').textContent = shown;
+      G.timers.push(setTimeout(() => { G.i++; G.retry = false; this.next(); }, 1300));
+    } else {
+      sfx.soft();
+      $('hint').textContent = (G.taps.length ? 'Almost! ' : 'Listen! ') + 'The strong part is ' + G.sy.parts[G.sy.st].toUpperCase() + ':  ' + shown;
+      if (!G.retry) { G.retry = true; G.timers.push(setTimeout(() => this.play(true), 1800)); }
+      else G.timers.push(setTimeout(() => { G.i++; G.retry = false; this.next(); }, 1800));
+    }
+  }
+};
+
 /* ===================== boot ===================== */
 async function boot() {
   const m = location.hash.match(/#g=([\w-]+)/);
   if (m) {
     try {
-      S.pack = await decodePack(m[1]); S.student = true;
+      S.pack = fixPack(await decodePack(m[1])); S.student = true;
       $('stuTitle').textContent = S.pack.t;
       document.title = S.pack.t + ' · Plan & Play';
       gameCards($('stuGrid'), true); show('student'); return;
@@ -1041,7 +1448,7 @@ async function boot() {
   }
   const last = store.get('lastPack', null);
   if (last && last.items) {
-    $('resumeRow').append(el('button', { class: 'btn ghost', onclick: () => openReview(last) }, '↩ Seguir con: ' + last.t));
+    $('resumeRow').append(el('button', { class: 'btn ghost', onclick: () => openReview(fixPack(last)) }, '↩ Seguir con: ' + last.t));
   }
   show('home');
 }
