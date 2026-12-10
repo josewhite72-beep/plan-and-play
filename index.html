@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plan &amp; Play</title>
+<meta name="author" content="JoséWhite's PanaMentorLabs">
+<meta name="description" content="De tu planeamiento a un juego de inglés: tienda, busca y lleva, detective y recados en pareja.">
+<meta name="theme-color" content="#1f6f5c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<style>
+:root{
+  --ink:#1d2a33; --muted:#5b6b75; --line:#d9e1e4; --bg:#f6f3ec; --card:#fff;
+  --brand:#1f6f5c; --brand2:#e8f3ef; --sun:#f2b632; --coral:#e8664a; --sky:#3d8bd4;
+  --ok:#2e9b5f; --r:16px;
+  font-size:17px;
+}
+body.big{font-size:23px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.screen{min-height:100%;display:flex;flex-direction:column}
+.wrap{width:100%;max-width:880px;margin:0 auto;padding:16px}
+header.top{background:var(--brand);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header.top h1{font-size:1.25rem;margin:0;flex:1;letter-spacing:.2px}
+header.top .sub{font-size:.8rem;opacity:.85;display:block;font-weight:normal}
+.iconbtn{background:rgba(255,255,255,.16);border:0;color:inherit;min-width:44px;min-height:44px;border-radius:12px;font-size:1.15rem;display:inline-flex;align-items:center;justify-content:center;padding:0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h2{font-size:1.05rem;margin:0 0 10px}
+.step{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;align-items:center;justify-content:center;font-size:.9rem;margin-right:8px}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical;background:#fbfbf9}
+input[type=text],input[type=password],select{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;min-height:44px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:12px;padding:12px 18px;min-height:48px;font-weight:bold;background:var(--brand);color:#fff;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.alt{background:var(--brand2);color:var(--brand)}
+.btn.ghost{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+.btn.sun{background:var(--sun);color:#3b2a00}
+.btn:disabled{opacity:.45;cursor:default}
+.note{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+.status{font-size:.9rem;margin-top:10px;min-height:1.2em}
+.status.err{color:#b03a22}
+label.file{display:inline-flex}
+label.file input{display:none}
+.seg{display:inline-flex;border:2px solid var(--brand);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--brand);padding:10px 14px;min-height:44px;font-weight:bold}
+.seg button.on{background:var(--brand);color:#fff}
+.items{display:grid;gap:8px;margin-top:8px}
+.item{display:grid;grid-template-columns:64px 1fr 120px 44px;gap:8px;align-items:center}
+.item>*{min-width:0}
+.item input[type=text],.item select{width:100%}
+.item input.emo{text-align:center;font-size:1.5rem;padding:4px;width:64px}
+.item.bad input.emo{border-color:var(--coral);background:#fff3ef}
+.del{border:0;background:#f1f1ee;border-radius:10px;min-height:44px;font-size:1.1rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:var(--brand2);color:var(--brand);border-radius:999px;padding:4px 10px;font-size:.85rem}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.game{border:2px solid var(--line);background:#fff;border-radius:var(--r);padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.game .gi{font-size:2.4rem}
+.game b{font-size:1.05rem}
+.game span{font-size:.85rem;color:var(--muted)}
+.game:not(:disabled):hover{border-color:var(--brand)}
+#stuGrid .game{min-height:0;flex-direction:row;align-items:center;gap:14px;padding:16px}
+#stuGrid .game span:empty{display:none}
+.foot{text-align:center;font-size:.8rem;color:var(--muted);padding:18px}
+.modal{position:fixed;inset:0;background:rgba(20,30,35,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal .card{max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.field{display:grid;gap:4px;margin-bottom:10px}
+.field input{width:100%}
+
+/* ---------- game shell ---------- */
+#game{background:#fdf6e6;height:100%;min-height:100%}
+.gbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--brand);color:#fff}
+.gbar .gt{flex:1;font-weight:bold;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:5px}
+.dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3);display:block}
+.dots i.done{background:var(--sun)}
+.dots i.now{background:#fff}
+.stage{flex:1;display:flex;flex-direction:column;padding:10px;gap:10px;max-width:1100px;width:100%;margin:0 auto}
+.speaker{display:flex;align-items:flex-end;gap:10px}
+.who{font-size:3.6rem;line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.08));transition:transform .2s}
+.who.happy{animation:bounce .5s}
+.who.leave{transform:translateX(-120%);opacity:0;transition:all .5s}
+.bubble{background:#fff;border:2px solid #e7dcc2;border-radius:18px;border-bottom-left-radius:4px;padding:10px 14px;flex:1;min-height:60px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 2px 0 #e7dcc2}
+.bubble .txt{font-size:1.15rem;flex:1;min-width:140px}
+.bubble .pics{font-size:1.8rem;letter-spacing:2px}
+.bubble.hide-text .txt{display:none}
+.say{border:0;background:var(--sky);color:#fff;border-radius:50%;width:48px;height:48px;font-size:1.3rem;flex:none}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.wiggle{animation:wiggle .4s 2}
+.glow{box-shadow:0 0 0 4px var(--sun)!important}
+
+/* store */
+.counter{background:#c98b4f;border-radius:14px;padding:10px;display:flex;align-items:center;gap:10px;min-height:96px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
+.tray{flex:1;background:#f3ece0;border-radius:50px;min-height:70px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;padding:6px 14px}
+.tray button{border:0;background:transparent;font-size:2.2rem;animation:pop .2s}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;background:#8a5a33;padding:12px;border-radius:14px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.15)}
+.prod{border:0;background:#fff8ec;border-radius:12px;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.prod .e{font-size:2.4rem;line-height:1.1}
+.prod .w{font-size:.85rem;color:#5a4330}
+.prod:active{transform:translateY(2px)}
+
+/* find & carry */
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-content:start}
+.room{border:0;border-radius:16px;background:#fff;box-shadow:0 3px 0 #e2d4b3;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:170px;position:relative}
+.room .re{font-size:2.6rem}
+.room .rw{font-weight:bold;font-size:.95rem}
+.room .door{position:absolute;inset:0;border-radius:16px;background:repeating-linear-gradient(90deg,#b27945 0 18px,#a56c3b 18px 36px);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-weight:bold;transition:opacity .25s}
+.room .door .re{font-size:2.6rem}
+.room.open .door{opacity:0;pointer-events:none}
+.room .things{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.thing{border:0;background:#f7f1e3;border-radius:12px;font-size:2.1rem;min-width:56px;min-height:56px;display:flex;align-items:center;justify-content:center}
+.thing.taken{visibility:hidden}
+.hands{display:flex;gap:6px;align-items:center;font-size:1.9rem;min-height:56px;background:#fff;border-radius:14px;padding:4px 12px;border:2px dashed #d9c9a5}
+.hands small{font-size:.8rem;color:var(--muted)}
+
+/* detective */
+.crowd{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;flex:1;align-content:start;background:#d9eef7;border-radius:16px;padding:10px}
+.person{border:0;background:transparent;border-radius:14px;padding:4px;min-height:120px}
+.person svg{width:100%;height:auto;max-height:170px;display:block}
+.person.no{opacity:.35}
+.person:focus-visible{outline:3px solid var(--sky)}
+
+/* pair errands */
+.room2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;background:#efe3c8;border-radius:16px;padding:12px;flex:1;align-content:start}
+.furn{background:#fff9ee;border-radius:16px;display:flex;flex-direction:column;align-items:stretch;padding:6px;gap:4px;box-shadow:0 3px 0 #d8c59c}
+.furn .fe{font-size:3.4rem;text-align:center;line-height:1.1;position:relative}
+.furn .fn{text-align:center;font-weight:bold;font-size:.9rem}
+.zone{border:2px dashed #d0b98a;border-radius:12px;min-height:56px;background:transparent;display:flex;align-items:center;justify-content:center;gap:2px;font-size:1.8rem;position:relative}
+.zone small{position:absolute;left:6px;top:2px;font-size:.7rem;color:#9a8257}
+.zone.in{border-style:solid;background:#f5ead2}
+.loose{display:flex;gap:8px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:8px;min-height:72px;align-items:center}
+.loose .thing.sel{outline:4px solid var(--sky)}
+.mission{background:#fff;border-radius:20px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:12px;border:3px solid var(--sun);max-width:560px;margin:0 auto;width:100%}
+.scenecard{position:relative;width:200px;height:200px;display:flex;align-items:center;justify-content:center}
+.scenecard .f{font-size:6.5rem}
+.scenecard .o{position:absolute;font-size:3rem}
+.scenecard .o.on{top:-6px}
+.scenecard .o.under{bottom:-10px}
+.scenecard .o.in{top:46%;font-size:2.4rem}
+.scenecard .o.l{left:22px}.scenecard .o.r{right:22px}.scenecard .o.c{left:50%;transform:translateX(-50%)}
+.big-sent{font-size:1.4rem;text-align:center;font-weight:bold}
+.role{font-size:1rem;color:var(--muted);text-align:center}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;text-align:center}
+.stickers{font-size:2.6rem;letter-spacing:4px}
+.toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:#fff;border-radius:20px;padding:14px 22px;font-size:1.5rem;font-weight:bold;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:40;animation:pop .25s}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media (max-width:560px){
+  .item{grid-template-columns:50px 1fr 96px 40px;gap:6px}
+  .item input.emo{width:50px}
+  .item select{padding:8px 4px;font-size:.9rem}
+  .who{font-size:2.8rem}
+  .rooms{grid-template-columns:repeat(2,1fr)}
+  .room{min-height:130px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= TEACHER: INPUT ================= -->
+<section id="home" class="screen">
+  <header class="top">
+    <h1>Plan &amp; Play<span class="sub">De tu planeamiento a un juego de inglés</span></h1>
+    <button class="iconbtn" id="btnSettings" aria-label="Ajustes">⚙️</button>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <h2><span class="step">1</span>Tu planeamiento</h2>
+      <textarea id="planText" placeholder="Pega aquí tu planeamiento, o solo el vocabulario y las frases de la clase..."></textarea>
+      <div class="row" style="margin-top:10px">
+        <label class="file btn alt">📄 Subir Word o PDF<input type="file" id="planFile" accept=".docx,.pdf,.txt"></label>
+        <button class="btn ghost" id="btnSample">Usar un ejemplo</button>
+      </div>
+      <p class="note">Acepta .docx, .pdf (con texto, no escaneado) y .txt.</p>
+    </div>
+    <div class="card">
+      <h2><span class="step">2</span>Sacar el vocabulario</h2>
+      <div class="row">
+        <button class="btn" id="btnAI">✨ Extraer con IA</button>
+        <button class="btn alt" id="btnLocal">Extraer sin IA</button>
+      </div>
+      <p class="note">Con IA se usa tu clave de Groq (o DeepSeek) guardada en ⚙️. Sin IA, se buscan las palabras en un diccionario incluido de unas 230 palabras con dibujo.</p>
+      <div class="status" id="status"></div>
+    </div>
+    <div class="row" id="resumeRow" style="justify-content:center"></div>
+  </div>
+  <div class="foot">Hecho por JoséWhite's PanaMentorLabs</div>
+</section>
+
+<!-- ================= TEACHER: REVIEW ================= -->
+<section id="review" class="screen hidden">
+  <header class="top">
+    <button class="iconbtn" id="btnBackHome" aria-label="Volver">←</button>
+    <h1>Revisa y juega<span class="sub" id="revSub"></span></h1>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <h2>Clase</h2>
+      <div class="field"><input type="text" id="packTitle" placeholder="Título (ej. Grade 2 · At the market)"></div>
+      <div class="row">
+        <span>Nivel:</span>
+        <div class="seg" id="levelSeg">
+          <button data-l="1">Pre-K a K</button><button data-l="2">1.º a 3.º</button><button data-l="3">4.º a 6.º</button>
+        </div>
+      </div>
+      <p class="note" id="levelNote"></p>
+    </div>
+    <div class="card">
+      <h2>Palabras con dibujo</h2>
+      <p class="note" style="margin-top:0">Cada palabra necesita un emoji para aparecer en los juegos. Puedes cambiarlo, borrarlo o agregar otras palabras.</p>
+      <div class="items" id="itemList"></div>
+      <div class="row" style="margin-top:10px"><button class="btn alt" id="btnAddItem">+ Agregar palabra</button></div>
+    </div>
+    <div class="card">
+      <h2>Lugares (para «Busca y lleva»)</h2>
+      <div class="items" id="placeList"></div>
+      <div class="row" style="margin-top:10px"><button class="btn alt" id="btnAddPlace">+ Agregar lugar</button></div>
+      <p class="note">Si hay menos de 3, se usan los cuartos de una casa.</p>
+    </div>
+    <div class="card">
+      <h2>Juegos</h2>
+      <div class="games" id="gameGrid"></div>
+    </div>
+    <div class="card">
+      <h2>Compartir y proyectar</h2>
+      <div class="row">
+        <button class="btn sun" id="btnShare">🔗 Compartir enlace</button>
+        <button class="btn alt" id="btnBig">📽️ Modo proyector: <b id="bigState">no</b></button>
+      </div>
+      <p class="note">El enlace lleva la clase dentro: los estudiantes lo abren y juegan sin cuenta ni clave.</p>
+      <div class="status" id="shareStatus"></div>
+    </div>
+  </div>
+  <div class="foot">Hecho por JoséWhite's PanaMentorLabs</div>
+</section>
+
+<!-- ================= STUDENT MENU ================= -->
+<section id="student" class="screen hidden">
+  <header class="top">
+    <h1 id="stuTitle">Plan &amp; Play</h1>
+    <button class="iconbtn" id="btnBig2" aria-label="Pantalla grande">📽️</button>
+  </header>
+  <div class="wrap">
+    <p style="font-size:1.1rem;margin:4px 0 14px">Choose a game! 🎮</p>
+    <div class="games" id="stuGrid"></div>
+  </div>
+  <div class="foot">Hecho por JoséWhite's PanaMentorLabs</div>
+</section>
+
+<!-- ================= GAME ================= -->
+<section id="game" class="screen hidden">
+  <div class="gbar">
+    <button class="iconbtn" id="gBack" aria-label="Salir">←</button>
+    <div class="gt" id="gTitle"></div>
+    <div class="dots" id="gDots"></div>
+    <button class="iconbtn" id="gText" aria-label="Mostrar u ocultar texto">Aa</button>
+  </div>
+  <div class="stage" id="stage"></div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<div class="modal hidden" id="settings">
+  <div class="card">
+    <h2>Ajustes</h2>
+    <div class="field"><label for="kGroq">Clave de Groq</label><input type="password" id="kGroq" placeholder="gsk_..."></div>
+    <div class="field"><label for="kDeep">Clave de DeepSeek (respaldo)</label><input type="password" id="kDeep" placeholder="sk-..."></div>
+    <p class="note">Las claves se guardan solo en este dispositivo. Los estudiantes no las necesitan.</p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="saveKeys">Guardar</button>
+      <button class="btn alt" id="closeSettings">Cerrar</button>
+      <button class="btn ghost" id="clearCache">Borrar caché</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===================== utilities ===================== */
+const $ = id => document.getElementById(id);
+const el = (tag, attrs, ...kids) => {
+  const n = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    if (k === 'class') n.className = attrs[k];
+    else if (k === 'html') n.innerHTML = attrs[k];
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), attrs[k]);
+    else n.setAttribute(k, attrs[k]);
+  }
+  for (const k of kids) if (k != null) n.append(k.nodeType ? k : document.createTextNode(k));
+  return n;
+};
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('pp_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('pp_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ===================== dictionary ===================== */
+// word|emoji|kind|u (u = uncountable or always-plural: never counted)
+const DICT_SRC = `apple|🍎|food;banana|🍌|food;orange|🍊|food;grapes|🍇|food|u;watermelon|🍉|food;strawberry|🍓|food;pineapple|🍍|food;mango|🥭|food;pear|🍐|food;peach|🍑|food;cherry|🍒|food;lemon|🍋|food;coconut|🥥|food;tomato|🍅|food;carrot|🥕|food;corn|🌽|food|u;potato|🥔|food;onion|🧅|food;broccoli|🥦|food|u;lettuce|🥬|food|u;cucumber|🥒|food;bread|🍞|food|u;cheese|🧀|food|u;egg|🥚|food;rice|🍚|food|u;meat|🥩|food|u;chicken|🍗|food|u;hamburger|🍔|food;hot dog|🌭|food;pizza|🍕|food;sandwich|🥪|food;taco|🌮|food;cake|🍰|food;cookie|🍪|food;candy|🍬|food;ice cream|🍦|food;chocolate|🍫|food|u;soup|🍲|food|u;salad|🥗|food|u;pancake|🥞|food;popcorn|🍿|food|u;cereal|🥣|food|u;noodles|🍜|food|u;french fries|🍟|food|u;donut|🍩|food;cupcake|🧁|food;honey|🍯|food|u;butter|🧈|food|u;milk|🥛|drink|u;water|💧|drink|u;juice|🧃|drink|u;coffee|☕|drink|u;tea|🍵|drink|u;soda|🥤|drink|u;ball|⚽|toy;doll|🪆|toy;teddy bear|🧸|toy;kite|🪁|toy;car|🚗|toy;train|🚂|toy;robot|🤖|toy;puzzle|🧩|toy;yo-yo|🪀|toy;balloon|🎈|toy;drum|🥁|toy;guitar|🎸|toy;bicycle|🚲|toy;bike|🚲|toy;skateboard|🛹|toy;video game|🎮|toy;book|📕|school;pencil|✏️|school;pen|🖊️|school;crayon|🖍️|school;ruler|📏|school;scissors|✂️|school|u;backpack|🎒|school;notebook|📓|school;paper|📄|school|u;computer|💻|school;paintbrush|🖌️|school;map|🗺️|school;abacus|🧮|school;globe|🌎|school;shirt|👕|clothes;t-shirt|👕|clothes;pants|👖|clothes|u;jeans|👖|clothes|u;dress|👗|clothes;shorts|🩳|clothes|u;socks|🧦|clothes|u;shoes|👟|clothes|u;sneakers|👟|clothes|u;boots|👢|clothes|u;hat|👒|clothes;cap|🧢|clothes;coat|🧥|clothes;jacket|🧥|clothes;scarf|🧣|clothes;gloves|🧤|clothes|u;glasses|👓|clothes|u;sunglasses|🕶️|clothes|u;tie|👔|clothes;swimsuit|🩱|clothes;sandals|👡|clothes|u;dog|🐶|animal;cat|🐱|animal;bird|🐦|animal;fish|🐟|animal|u;rabbit|🐰|animal;mouse|🐭|animal;horse|🐴|animal;cow|🐮|animal;pig|🐷|animal;sheep|🐑|animal|u;hen|🐔|animal;duck|🦆|animal;frog|🐸|animal;lion|🦁|animal;tiger|🐯|animal;elephant|🐘|animal;monkey|🐵|animal;bear|🐻|animal;giraffe|🦒|animal;zebra|🦓|animal;snake|🐍|animal;turtle|🐢|animal;butterfly|🦋|animal;bee|🐝|animal;ant|🐜|animal;spider|🕷️|animal;owl|🦉|animal;penguin|🐧|animal;dolphin|🐬|animal;whale|🐳|animal;shark|🦈|animal;crocodile|🐊|animal;sloth|🦥|animal;parrot|🦜|animal;chair|🪑|object;lamp|💡|object;phone|📱|object;cell phone|📱|object;key|🔑|object;cup|🍵|object;plate|🍽️|object;spoon|🥄|object;fork|🍴|object;knife|🔪|object;bottle|🍼|object;umbrella|☂️|object;box|📦|object;basket|🧺|object;toothbrush|🪥|object;soap|🧼|object|u;broom|🧹|object;bucket|🪣|object;mirror|🪞|object;camera|📷|object;bag|👜|object;wallet|👛|object;watch|⌚|object;clock|🕰️|object;flower|🌸|object;tree|🌳|object;star|⭐|object;sun|☀️|object;moon|🌙|object;candle|🕯️|object;gift|🎁|object;present|🎁|object;kitchen|🍳|place;bedroom|🛏️|place;bathroom|🛁|place;living room|🛋️|place;dining room|🍽️|place;garden|🌻|place;classroom|🏫|place;library|📚|place;playground|🛝|place;park|🏞️|place;supermarket|🛒|place;market|🛒|place;hospital|🏥|place;school|🏫|place;beach|🏖️|place;store|🏪|place;shop|🏪|place;restaurant|🍽️|place;farm|🚜|place;bank|🏦|place;zoo|🦓|place;cafeteria|🥪|place;garage|🚗|place;office|🗄️|place`;
+const DICT = DICT_SRC.split(';').map(s => { const [w, e, k, u] = s.split('|'); return { w, e, k, u: !!u }; });
+const DMAP = {}; DICT.forEach(d => { if (!DMAP[d.w]) DMAP[d.w] = d; });
+const PICKABLE = ['food','drink','toy','school','clothes','object','animal'];
+const SELLABLE = ['food','drink','toy','school','clothes','object'];
+
+/* ===================== English helpers ===================== */
+const IRREG = { child:'children', mouse:'mice', foot:'feet', tooth:'teeth', person:'people', knife:'knives', leaf:'leaves', tomato:'tomatoes', potato:'potatoes', mango:'mangoes' };
+function plural(w) {
+  const parts = w.split(' '); const last = parts.pop(); let p;
+  if (IRREG[last]) p = IRREG[last];
+  else if (/(s|x|z|ch|sh)$/.test(last)) p = last + 'es';
+  else if (/[^aeiou]y$/.test(last)) p = last.slice(0, -1) + 'ies';
+  else p = last + 's';
+  return parts.concat(p).join(' ');
+}
+function art(w) { return /^(hour|honest)/.test(w) ? 'an' : (/^[aeiou]/i.test(w) && !/^(uni|use|eu|one)/i.test(w)) ? 'an' : 'a'; }
+const NUM = ['zero','one','two','three','four','five'];
+function np(item, n) { // noun phrase
+  if (item.u) return (item.k === 'drink' || /^(rice|bread|cheese|meat|chicken|soup|salad|popcorn|cereal|honey|butter|corn|broccoli|lettuce|chocolate|paper|soap)$/.test(item.w)) ? 'some ' + item.w : 'the ' + item.w;
+  return n === 1 ? art(item.w) + ' ' + item.w : NUM[n] + ' ' + plural(item.w);
+}
+function npThe(item) { return 'the ' + item.w; }
+function joinAnd(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+
+/* ===================== speech ===================== */
+let VOICE = null;
+function pickVoice() {
+  try {
+    const vs = speechSynthesis.getVoices();
+    VOICE = vs.find(v => /en[-_]US/i.test(v.lang) && /female|samantha|google/i.test(v.name)) || vs.find(v => /en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+  } catch (e) {}
+}
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(t, rate) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = 'en-US'; if (VOICE) u.voice = VOICE;
+    u.rate = rate || (S.pack && S.pack.l === 1 ? 0.8 : 0.9);
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ===================== sound fx ===================== */
+let AC = null;
+function tone(freqs, dur) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      const t0 = AC.currentTime + i * dur;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+    });
+  } catch (e) {}
+}
+const sfx = { ok: () => tone([660, 880, 1175], .11), tap: () => tone([520], .06), soft: () => tone([440, 392], .12), win: () => tone([523, 659, 784, 1046], .14) };
+
+/* ===================== state ===================== */
+const S = { pack: null, student: false, big: store.get('big', false), showText: true };
+const SAMPLE = `Grade 2 · Scenario 3: At the market
+Theme: Food and healthy eating
+Vocabulary: apple, banana, orange, carrot, tomato, bread, milk, egg, cheese, juice
+Structures: Can I have two bananas, please? Here you are. Thank you!
+Places: market, kitchen, supermarket, restaurant`;
+
+function setBig(v) { S.big = v; store.set('big', v); document.body.classList.toggle('big', v); $('bigState').textContent = v ? 'sí' : 'no'; }
+setBig(S.big);
+
+function show(id) {
+  ['home', 'review', 'student', 'game'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+  window.scrollTo(0, 0);
+}
+function status(msg, err) { const s = $('status'); s.textContent = msg; s.classList.toggle('err', !!err); }
+
+/* ===================== reading files ===================== */
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+});
+async function readFile(f) {
+  const name = f.name.toLowerCase();
+  if (name.endsWith('.txt')) return await f.text();
+  const buf = await f.arrayBuffer();
+  if (name.endsWith('.docx')) {
+    if (!window.mammoth) throw new Error('No se pudo cargar el lector de Word. Revisa la conexión.');
+    const r = await mammoth.extractRawText({ arrayBuffer: buf });
+    return r.value;
+  }
+  if (name.endsWith('.pdf')) {
+    if (!window.pdfjsLib) throw new Error('No se pudo cargar el lector de PDF. Revisa la conexión.');
+    const doc = await pdfjsLib.getDocument({ data: buf }).promise;
+    let out = '';
+    for (let p = 1; p <= doc.numPages; p++) {
+      const pg = await doc.getPage(p); const tc = await pg.getTextContent();
+      out += tc.items.map(i => i.str).join(' ') + '\n';
+    }
+    if (out.trim().length < 20) throw new Error('El PDF no tiene texto (parece escaneado). Pega el texto o usa el Word.');
+    return out;
+  }
+  throw new Error('Formato no admitido. Usa .docx, .pdf o .txt.');
+}
+$('planFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  status('Leyendo ' + f.name + '…');
+  try { const t = await readFile(f); $('planText').value = t.trim(); status('Listo: ' + t.trim().split(/\s+/).length + ' palabras leídas de ' + f.name + '.'); }
+  catch (err) { status(err.message, true); }
+  e.target.value = '';
+});
+$('btnSample').onclick = () => { $('planText').value = SAMPLE; status('Ejemplo cargado.'); };
+
+/* ===================== extraction ===================== */
+function guessLevel(text) {
+  const t = text.toLowerCase();
+  if (/pre-?k|kinder|preescolar|pre-?escolar|\bk\b/.test(t)) return 1;
+  if (/(grade|grado)\s*[456]|[456](th|°|º|\.º)\s*(grade|grado)/.test(t)) return 3;
+  return 2;
+}
+function localExtract(text) {
+  const t = ' ' + text.toLowerCase().replace(/[^a-z\-\s]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const found = [];
+  const words = Object.keys(DMAP).sort((a, b) => b.length - a.length);
+  const pos = {};
+  words.forEach(w => {
+    const forms = [w, plural(w)];
+    for (const f of forms) {
+      const i = t.indexOf(' ' + f + ' ');
+      if (i >= 0) { if (!(w in pos)) pos[w] = i; break; }
+    }
+  });
+  Object.keys(pos).sort((a, b) => pos[a] - pos[b]).forEach(w => {
+    const d = DMAP[w];
+    if (found.some(x => x.e === d.e && x.k === d.k)) return; // skip synonyms with same picture
+    found.push({ w: d.w, e: d.e, k: d.k, u: d.u });
+  });
+  const first = text.split('\n').map(s => s.trim()).find(Boolean) || 'My class';
+  return {
+    v: 1, t: first.slice(0, 70), l: guessLevel(text),
+    items: found.filter(x => x.k !== 'place').slice(0, 16),
+    places: found.filter(x => x.k === 'place').slice(0, 6)
+  };
+}
+const AI_SYS = `You extract classroom content from an English-as-a-foreign-language lesson plan for primary school children (the plan may be in Spanish or English) so it can feed picture-based games.
+Return ONLY a JSON object:
+{"title": short class title with grade and topic,
+ "level": 1 for Pre-K/Kinder, 2 for grades 1-3, 3 for grades 4-6,
+ "items": [{"word": concrete English noun in singular, lowercase, "emoji": ONE emoji that clearly shows it, "kind": one of food|drink|toy|school|clothes|object|animal, "uncountable": true if it is uncountable or always plural (milk, rice, pants, glasses)}],
+ "places": [{"word": English place or room, lowercase, "emoji": one emoji}]}
+Rules: only concrete, picturable nouns from the plan's vocabulary; no verbs, adjectives, people or abstract words; 6 to 16 items; places only if the plan mentions rooms or places; never invent words that are not in the plan.`;
+async function callChat(url, key, model, extra, text) {
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 45000);
+  try {
+    const r = await fetch(url, {
+      method: 'POST', signal: ctl.signal,
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify(Object.assign({ model, temperature: 0.2, response_format: { type: 'json_object' },
+        messages: [{ role: 'system', content: AI_SYS }, { role: 'user', content: text.slice(0, 12000) }] }, extra))
+    });
+    if (!r.ok) throw new Error(model + ': HTTP ' + r.status);
+    const j = await r.json();
+    const c = j.choices[0].message.content;
+    return JSON.parse(c.slice(c.indexOf('{'), c.lastIndexOf('}') + 1));
+  } finally { clearTimeout(tm); }
+}
+async function aiExtract(text) {
+  const g = store.get('kGroq', ''), d = store.get('kDeep', '');
+  const tries = [];
+  if (g) {
+    tries.push(() => callChat('https://api.groq.com/openai/v1/chat/completions', g, 'openai/gpt-oss-120b', { reasoning_effort: 'low' }, text));
+    tries.push(() => callChat('https://api.groq.com/openai/v1/chat/completions', g, 'openai/gpt-oss-20b', { reasoning_effort: 'low' }, text));
+  }
+  if (d) tries.push(() => callChat('https://api.deepseek.com/chat/completions', d, 'deepseek-chat', {}, text));
+  if (!tries.length) throw new Error('NOKEY');
+  let last;
+  for (const t of tries) { try { return await t(); } catch (e) { last = e; } }
+  throw last;
+}
+function normalizeAI(j, text) {
+  const okKind = k => PICKABLE.includes(k) ? k : 'object';
+  const items = (j.items || []).filter(i => i && i.word).map(i => {
+    const w = String(i.word).toLowerCase().trim(); const d = DMAP[w];
+    return { w, e: (i.emoji || (d && d.e) || '').trim(), k: d ? d.k : okKind(i.kind), u: d ? d.u : !!i.uncountable };
+  });
+  const places = (j.places || []).filter(p => p && p.word).map(p => {
+    const w = String(p.word).toLowerCase().trim(); const d = DMAP[w];
+    return { w, e: (p.emoji || (d && d.e) || '').trim(), k: 'place' };
+  });
+  const lv = [1, 2, 3].includes(+j.level) ? +j.level : guessLevel(text);
+  return { v: 1, t: String(j.title || 'My class').slice(0, 70), l: lv, items: dedupe(items).slice(0, 16), places: dedupe(places).slice(0, 6) };
+}
+function dedupe(a) { const s = new Set(); return a.filter(x => { if (s.has(x.w)) return false; s.add(x.w); return true; }); }
+
+$('btnLocal').onclick = () => {
+  const text = $('planText').value.trim();
+  if (!text) return status('Primero pega o sube tu planeamiento.', true);
+  const p = localExtract(text);
+  if (p.items.length < 3) return status('Encontré solo ' + p.items.length + ' palabras con dibujo. Prueba con IA o agrégalas a mano en el siguiente paso.', true), openReview(p);
+  status(''); openReview(p);
+};
+$('btnAI').onclick = async () => {
+  const text = $('planText').value.trim();
+  if (!text) return status('Primero pega o sube tu planeamiento.', true);
+  status('✨ Leyendo el planeamiento con IA…'); $('btnAI').disabled = true;
+  try { const j = await aiExtract(text); status(''); openReview(normalizeAI(j, text)); }
+  catch (e) {
+    if (e.message === 'NOKEY') { status('No hay clave guardada. Usé el diccionario sin IA; agrega tu clave en ⚙️ para mejores resultados.'); openReview(localExtract(text)); }
+    else { status('La IA no respondió (' + e.message + '). Usé el diccionario sin IA.', true); openReview(localExtract(text)); }
+  } finally { $('btnAI').disabled = false; }
+};
+
+/* ===================== settings ===================== */
+$('btnSettings').onclick = () => { $('kGroq').value = store.get('kGroq', ''); $('kDeep').value = store.get('kDeep', ''); $('settings').classList.remove('hidden'); };
+$('closeSettings').onclick = () => $('settings').classList.add('hidden');
+$('saveKeys').onclick = () => { store.set('kGroq', $('kGroq').value.trim()); store.set('kDeep', $('kDeep').value.trim()); $('settings').classList.add('hidden'); status('Claves guardadas.'); };
+$('clearCache').onclick = async () => {
+  try {
+    if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+  } catch (e) {}
+  location.reload();
+};
+
+/* ===================== review / editor ===================== */
+const LEVEL_NOTE = {
+  1: 'Pedidos de una cosa, pistas de una sola idea y texto oculto al empezar (puede mostrarse con Aa).',
+  2: 'Pedidos con números (two bananas), dos pistas y frases cortas.',
+  3: 'Pedidos de dos cosas, tres pistas y oraciones completas.'
+};
+function openReview(p) { S.pack = p; store.set('lastPack', p); renderReview(); show('review'); }
+function rowEditor(list, x, isPlace, rerender) {
+  const r = el('div', { class: 'item' + (x.e ? '' : ' bad') });
+  const emo = el('input', { type: 'text', class: 'emo', value: x.e || '', 'aria-label': 'Emoji', placeholder: '?' });
+  const w = el('input', { type: 'text', value: x.w, 'aria-label': 'Palabra en inglés', placeholder: 'word' });
+  emo.oninput = () => { x.e = emo.value.trim(); r.classList.toggle('bad', !x.e); save(); };
+  w.onchange = () => {
+    x.w = w.value.toLowerCase().trim(); const d = DMAP[x.w];
+    if (d && !x.e) { x.e = d.e; emo.value = d.e; r.classList.remove('bad'); }
+    if (d && !isPlace) { x.k = d.k; x.u = d.u; }
+    save(); rerender();
+  };
+  r.append(emo, w);
+  if (!isPlace) {
+    const sel = el('select', { 'aria-label': 'Tipo' });
+    [['food','comida'],['drink','bebida'],['toy','juguete'],['school','escolar'],['clothes','ropa'],['object','objeto'],['animal','animal']].forEach(([v, t]) => sel.append(el('option', { value: v }, t)));
+    sel.value = x.k; sel.onchange = () => { x.k = sel.value; save(); renderGames(); };
+    r.append(sel);
+  } else r.append(el('span'));
+  r.append(el('button', { class: 'del', 'aria-label': 'Quitar', onclick: () => { list.splice(list.indexOf(x), 1); save(); rerender(); } }, '✕'));
+  return r;
+}
+function save() { store.set('lastPack', S.pack); renderGames(); }
+function renderReview() {
+  const p = S.pack;
+  $('packTitle').value = p.t; $('packTitle').oninput = e => { p.t = e.target.value; save(); };
+  $('revSub').textContent = p.items.filter(i => i.e).length + ' palabras con dibujo';
+  [...$('levelSeg').children].forEach(b => { b.classList.toggle('on', +b.dataset.l === p.l); b.onclick = () => { p.l = +b.dataset.l; save(); renderReview(); }; });
+  $('levelNote').textContent = LEVEL_NOTE[p.l];
+  const il = $('itemList'); il.innerHTML = '';
+  p.items.forEach(x => il.append(rowEditor(p.items, x, false, renderReview)));
+  const pl = $('placeList'); pl.innerHTML = '';
+  p.places.forEach(x => pl.append(rowEditor(p.places, x, true, renderReview)));
+  renderGames();
+}
+$('btnAddItem').onclick = () => { S.pack.items.push({ w: '', e: '', k: 'object', u: false }); save(); renderReview(); const ins = $('itemList').querySelectorAll('input:not(.emo)'); ins[ins.length - 1].focus(); };
+$('btnAddPlace').onclick = () => { S.pack.places.push({ w: '', e: '', k: 'place' }); save(); renderReview(); const ins = $('placeList').querySelectorAll('input:not(.emo)'); ins[ins.length - 1].focus(); };
+$('btnBackHome').onclick = () => show('home');
+$('btnBig').onclick = () => setBig(!S.big);
+$('btnBig2').onclick = () => setBig(!S.big);
+
+/* ===================== game catalogue ===================== */
+const usable = (p, kinds) => p.items.filter(i => i.e && i.w && kinds.includes(i.k));
+const GAMES = [
+  { id: 'store', e: '🏪', n: 'La fonda', en: 'The Shop', d: 'Escucha el pedido del cliente, arma la bandeja y entrégala.', need: p => usable(p, SELLABLE).length >= 3, why: 'Necesita 3 palabras de comida, bebida, ropa, juguetes, útiles u objetos.' },
+  { id: 'find', e: '🏠', n: 'Busca y lleva', en: 'Find and Bring', d: 'Alguien necesita algo: búscalo en los lugares y llévaselo.', need: p => usable(p, PICKABLE).length >= 3, why: 'Necesita 3 palabras con dibujo.' },
+  { id: 'detective', e: '🔎', n: 'Detective', en: 'Who Is It?', d: 'Escucha la descripción y encuentra a la persona. Practica colores, ropa y pelo.', need: () => true },
+  { id: 'pairs', e: '🤝', n: 'Recados en pareja', en: 'Partner Errands', d: 'Uno ve la tarjeta y la dice en inglés; el otro lo hace en el cuarto (in, on, under).', need: p => usable(p, PICKABLE).length >= 2, why: 'Necesita 2 palabras con dibujo.' }
+];
+function gameCards(target, forStudent) {
+  target.innerHTML = '';
+  GAMES.forEach(g => {
+    const ok = g.need(S.pack);
+    const b = el('button', { class: 'game', onclick: () => startGame(g.id) },
+      el('div', { class: 'gi' }, g.e), el('b', null, forStudent ? g.en : g.n),
+      el('span', null, forStudent ? '' : (ok ? g.d : g.why)));
+    b.disabled = !ok; target.append(b);
+  });
+}
+function renderGames() { gameCards($('gameGrid'), false); $('revSub').textContent = S.pack.items.filter(i => i.e).length + ' palabras con dibujo'; }
+
+/* ===================== share link ===================== */
+const b64u = bytes => { let s = ''; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = str => { str = str.replace(/-/g, '+').replace(/_/g, '/'); const s = atob(str); return Uint8Array.from(s, c => c.charCodeAt(0)); };
+function slimPack(p) { return { v: 1, t: p.t, l: p.l, i: p.items.filter(x => x.e && x.w).map(x => [x.w, x.e, x.k, x.u ? 1 : 0]), p: p.places.filter(x => x.e && x.w).map(x => [x.w, x.e]) }; }
+function fatPack(s) { return { v: 1, t: s.t, l: s.l, items: s.i.map(a => ({ w: a[0], e: a[1], k: a[2], u: !!a[3] })), places: (s.p || []).map(a => ({ w: a[0], e: a[1], k: 'place' })) }; }
+async function encodePack(p) {
+  const bytes = new TextEncoder().encode(JSON.stringify(slimPack(p)));
+  if ('CompressionStream' in window) {
+    const out = await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
+    return 'z' + b64u(new Uint8Array(out));
+  }
+  return 'j' + b64u(bytes);
+}
+async function decodePack(code) {
+  let bytes = unb64u(code.slice(1));
+  if (code[0] === 'z') bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  return fatPack(JSON.parse(new TextDecoder().decode(bytes)));
+}
+$('btnShare').onclick = async () => {
+  const code = await encodePack(S.pack);
+  const url = location.origin + location.pathname + '#g=' + code;
+  const st = $('shareStatus');
+  if (location.protocol === 'file:') { st.textContent = 'Para compartir, abre la app desde su dirección web (Vercel), no como archivo.'; return; }
+  const text = '🎮 ' + S.pack.t + ' — English games';
+  try {
+    if (navigator.share) { await navigator.share({ title: 'Plan & Play', text, url }); st.textContent = 'Enlace compartido.'; return; }
+  } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + '\n' + url); st.textContent = 'Enlace copiado. Pégalo en WhatsApp o en tu clase.'; }
+  catch (e) { st.textContent = url; }
+};
+
+/* ===================== game shell ===================== */
+let G = null; // current game state
+function startGame(id) {
+  sfx.tap();
+  S.showText = S.pack.l > 1;
+  const g = GAMES.find(x => x.id === id);
+  $('gTitle').textContent = (S.student ? g.en : g.n) + ' · ' + S.pack.t;
+  show('game');
+  ({ store: Store, find: Find, detective: Detective, pairs: Pairs })[id].start();
+}
+function dots(n, i) { const d = $('gDots'); d.innerHTML = ''; for (let k = 0; k < n; k++) d.append(el('i', { class: k < i ? 'done' : k === i ? 'now' : '' })); }
+function exitGame() { try { speechSynthesis.cancel(); } catch (e) {} G = null; show(S.student ? 'student' : 'review'); }
+$('gBack').onclick = exitGame;
+$('gText').onclick = () => { S.showText = !S.showText; document.querySelectorAll('.bubble').forEach(b => b.classList.toggle('hide-text', !S.showText)); };
+document.addEventListener('keydown', e => {
+  if ($('game').classList.contains('hidden')) return;
+  if (e.key === 'Escape') exitGame();
+  if (e.key === ' ' && G && G.line && e.target === document.body) { e.preventDefault(); speak(G.line); }
+});
+function bubble(who, line, pics) {
+  const b = el('div', { class: 'bubble' + (S.showText ? '' : ' hide-text') },
+    el('button', { class: 'say', 'aria-label': 'Escuchar otra vez', onclick: () => speak(line) }, '🔊'),
+    el('div', { class: 'txt' }, line));
+  if (pics) b.append(el('div', { class: 'pics' }, pics));
+  return el('div', { class: 'speaker' }, el('div', { class: 'who', id: 'who' }, who), b);
+}
+function setLine(line, pics) {
+  G.line = line;
+  const b = document.querySelector('.bubble'); if (!b) return;
+  b.querySelector('.txt').textContent = line;
+  const p = b.querySelector('.pics'); if (p) p.remove();
+  if (pics) b.append(el('div', { class: 'pics' }, pics));
+  b.querySelector('.say').onclick = () => speak(line);
+  speak(line);
+}
+function toast(t) { const x = el('div', { class: 'toast' }, t); document.body.append(x); setTimeout(() => x.remove(), 1100); }
+function finish(title, stickers, msg, again) {
+  sfx.win();
+  const st = $('stage'); st.innerHTML = ''; dots(0, 0);
+  st.append(el('div', { class: 'center' },
+    el('div', { style: 'font-size:3.5rem' }, '🎉'),
+    el('h2', { style: 'margin:0;font-size:1.8rem' }, title),
+    el('div', { class: 'stickers' }, stickers),
+    el('p', { style: 'margin:0;font-size:1.1rem' }, msg),
+    el('div', { class: 'actions' },
+      el('button', { class: 'btn sun', onclick: again }, '🔁 Play again'),
+      el('button', { class: 'btn alt', onclick: exitGame }, '🎮 Games'))));
+  speak(title);
+}
+const PEOPLE = ['🧒','👦','👧','👩','👨','👵','👴','🧑','👩‍🦱','👨‍🦱','👱‍♀️','🧔'];
+const ROUNDS = 6;
+
+/* ===================== GAME 1: STORE ===================== */
+const Store = {
+  start() {
+    const goods = shuffle(usable(S.pack, SELLABLE)).slice(0, 8);
+    G = { goods, i: 0, tray: [], happy: [], firstTry: 0, tries: 0, order: null, line: '' };
+    this.next();
+  },
+  makeOrder() {
+    const l = S.pack.l, goods = G.goods;
+    const a = pick(goods);
+    const cnt = it => (it.u || l === 1) ? 1 : 1 + rnd(3);
+    let parts = [{ it: a, n: cnt(a) }];
+    if (l === 3 && goods.length > 1) { let b; do b = pick(goods); while (b === a); parts.push({ it: b, n: cnt(b) }); }
+    const phr = joinAnd(parts.map(x => np(x.it, x.n)));
+    const line = l === 1 ? cap(phr) + ', please.' : l === 2 ? pick(['Can I have ' + phr + ', please?', 'I want ' + phr + ', please.', cap(phr) + ', please.']) : pick(['Can I have ' + phr + ', please?', "Hello! I'd like " + phr + ', please.']);
+    return { parts, line };
+  },
+  pics(order) { return order.parts.map(x => x.it.e.repeat(x.n)).join(' + '); },
+  next() {
+    if (G.i >= ROUNDS) return finish('Great job!', G.happy.join(''), G.happy.length + ' clientes felices. ' + G.firstTry + ' a la primera.', () => this.start());
+    dots(ROUNDS, G.i); G.tray = []; G.tries = 0; G.who = pick(PEOPLE); G.order = this.makeOrder();
+    const st = $('stage'); st.innerHTML = '';
+    st.append(bubble(G.who, G.order.line, null));
+    const tray = el('div', { class: 'tray', id: 'tray' });
+    const give = el('button', { class: 'btn sun', onclick: () => this.check() }, '🤲 Give');
+    st.append(el('div', { class: 'counter' }, tray, give));
+    const shelf = el('div', { class: 'shelf' });
+    G.goods.forEach(it => shelf.append(el('button', { class: 'prod', 'data-w': it.w, onclick: () => this.add(it) },
+      el('span', { class: 'e' }, it.e), el('span', { class: 'w' }, S.showText ? it.w : ''))));
+    st.append(shelf);
+    this.drawTray(); G.line = G.order.line; setTimeout(() => speak(G.order.line), 250);
+  },
+  add(it) { sfx.tap(); if (G.tray.length >= 8) return; G.tray.push(it); speak(it.w, 1); this.drawTray(); },
+  drawTray() {
+    const t = $('tray'); t.innerHTML = '';
+    if (!G.tray.length) t.append(el('span', { style: 'color:#9b8a6c;font-size:.9rem' }, 'Tap a picture to put it here'));
+    G.tray.forEach((it, k) => t.append(el('button', { 'aria-label': 'Quitar ' + it.w, onclick: () => { G.tray.splice(k, 1); sfx.soft(); this.drawTray(); } }, it.e)));
+  },
+  check() {
+    if (!G.tray.length) { setLine(G.order.line); return; }
+    const want = {}, got = {};
+    G.order.parts.forEach(x => want[x.it.w] = x.n);
+    G.tray.forEach(it => got[it.w] = (got[it.w] || 0) + 1);
+    const ok = Object.keys(want).length === Object.keys(got).length && Object.keys(want).every(w => got[w] === want[w]);
+    const who = $('who');
+    if (ok) {
+      sfx.ok(); if (G.tries === 0) G.firstTry++;
+      G.happy.push(G.who);
+      setLine(pick(['Thank you!', 'Thanks a lot!', 'Yummy! Thank you!', 'Perfect, thank you!']));
+      who.classList.add('happy'); toast('😊 Thank you!');
+      setTimeout(() => { who.classList.add('leave'); }, 900);
+      setTimeout(() => { G.i++; this.next(); }, 1500);
+    } else {
+      G.tries++; sfx.soft(); who.classList.remove('wiggle'); void who.offsetWidth; who.classList.add('wiggle');
+      // recast: say what was given, then the order again, with picture help
+      const gotList = Object.keys(got).map(w => np(G.goods.find(x => x.w === w), got[w]));
+      const line = (S.pack.l === 1 ? 'Oh, ' + joinAnd(gotList) + '? ' : 'Oh, that is ' + joinAnd(gotList) + '. ') + 'I want ' + joinAnd(G.order.parts.map(x => np(x.it, x.n))) + ', please.';
+      setLine(line, this.pics(G.order));
+      if (G.tries >= 2) G.order.parts.forEach(x => { const b = document.querySelector('.prod[data-w="' + CSS.escape(x.it.w) + '"]'); if (b) b.classList.add('glow'); });
+      G.tray = []; this.drawTray();
+    }
+  }
+};
+
+/* ===================== GAME 2: FIND AND BRING ===================== */
+const HOUSE = [{ w: 'kitchen', e: '🍳' }, { w: 'bedroom', e: '🛏️' }, { w: 'living room', e: '🛋️' }, { w: 'bathroom', e: '🛁' }];
+const Find = {
+  start() {
+    const places = (S.pack.places.filter(p => p.e && p.w).length >= 3 ? S.pack.places.filter(p => p.e && p.w) : HOUSE).slice(0, 4);
+    const things = shuffle(usable(S.pack, PICKABLE)).slice(0, Math.min(8, places.length * 2));
+    const where = {}; things.forEach((t, k) => where[t.w] = places[k % places.length].w);
+    G = { places, things, where, i: 0, got: [], need: [], tries: 0, firstTry: 0, happy: [], open: null, line: '' };
+    this.next();
+  },
+  next() {
+    if (G.i >= ROUNDS) return finish('You are a great helper!', G.happy.join(''), G.happy.length + ' personas ayudadas. ' + G.firstTry + ' a la primera.', () => this.start());
+    dots(ROUNDS, G.i); G.got = []; G.tries = 0; G.who = pick(PEOPLE); G.open = null;
+    // reshuffle locations each round so memory alone is not enough
+    const sh = shuffle(G.things); sh.forEach((t, k) => G.where[t.w] = G.places[k % G.places.length].w);
+    const l = S.pack.l;
+    const a = pick(G.things); G.need = [a];
+    if (l === 3 && G.things.length > 1) { let b; do b = pick(G.things); while (b === a); G.need.push(b); }
+    const pl = w => 'the ' + G.where[w];
+    let line;
+    if (l === 1) line = pick(['Find ' + npThe(a) + ', please.', 'Where is ' + npThe(a) + '?']);
+    else if (l === 2) line = 'I need ' + npThe(a) + '. ' + (a.u && /s$/.test(a.w) ? 'They are' : 'It is') + ' in ' + pl(a.w) + '.';
+    else line = 'Please bring me ' + npThe(G.need[0]) + ' and ' + npThe(G.need[1]) + '. Look in ' + pl(G.need[0].w) + ' and in ' + pl(G.need[1].w) + '.';
+    G.line = line;
+    const st = $('stage'); st.innerHTML = '';
+    st.append(bubble(G.who, line, null));
+    const hands = el('div', { class: 'hands', id: 'hands' });
+    const giveRow = el('div', { class: 'row' }, hands);
+    if (l === 3) giveRow.append(el('button', { class: 'btn sun', onclick: () => this.give() }, '🤲 Give'));
+    st.append(giveRow);
+    const rooms = el('div', { class: 'rooms' });
+    G.places.forEach(p => {
+      const things = el('div', { class: 'things' });
+      G.things.filter(t => G.where[t.w] === p.w).forEach(t => things.append(el('button', { class: 'thing', 'data-w': t.w, 'aria-label': t.w, onclick: ev => { ev.stopPropagation(); this.take(t, ev.currentTarget); } }, t.e)));
+      const r = el('div', { class: 'room' + (l === 1 ? ' open' : ''), 'data-p': p.w },
+        el('div', { class: 're' }, p.e), el('div', { class: 'rw' }, p.w), things,
+        el('button', { class: 'door', 'aria-label': 'Open the ' + p.w, onclick: ev => this.openRoom(ev.currentTarget.parentNode, p) }, el('div', { class: 're' }, p.e), el('div', null, p.w)));
+      rooms.append(r);
+    });
+    st.append(rooms); this.drawHands();
+    setTimeout(() => speak(line), 250);
+  },
+  openRoom(r, p) {
+    sfx.tap();
+    document.querySelectorAll('.room').forEach(x => { if (S.pack.l > 1) x.classList.remove('open'); });
+    r.classList.add('open'); speak('The ' + p.w, 1);
+  },
+  drawHands() {
+    const h = $('hands'); h.innerHTML = '';
+    h.append(el('small', null, '🧺 '));
+    if (!G.got.length) h.append(el('small', null, S.pack.l === 3 ? 'Find both things' : 'Tap the right thing'));
+    G.got.forEach(t => h.append(el('span', null, t.e)));
+  },
+  take(t, btn) {
+    const wanted = G.need.includes(t) && !G.got.includes(t);
+    if (!wanted) {
+      G.tries++; sfx.soft();
+      const who = $('who'); who.classList.remove('wiggle'); void who.offsetWidth; who.classList.add('wiggle');
+      const missing = G.need.filter(n => !G.got.includes(n));
+      setLine('That is ' + npThe(t) + '. I need ' + joinAnd(missing.map(npThe)) + '.', (S.pack.l === 1 || G.tries >= 2) ? missing.map(m => m.e).join('') : null);
+      if (G.tries >= 2) missing.forEach(m => { const r = document.querySelector('.room[data-p="' + CSS.escape(G.where[m.w]) + '"]'); if (r) r.classList.add('glow'); });
+      return;
+    }
+    sfx.ok(); G.got.push(t); btn.classList.add('taken'); speak(t.w, 1); this.drawHands();
+    if (S.pack.l < 3 || G.got.length === G.need.length) setTimeout(() => this.give(), 500);
+  },
+  give() {
+    if (G.got.length < G.need.length) { setLine(G.line); return; }
+    if (G.tries === 0) G.firstTry++;
+    G.happy.push(G.who);
+    setLine(pick(['Thank you!', 'Thanks, you are so kind!', 'Great, thank you!']));
+    $('who').classList.add('happy'); toast('😊');
+    setTimeout(() => { G.i++; this.next(); }, 1400);
+  }
+};
+
+/* ===================== GAME 3: DETECTIVE ===================== */
+const COLORS = { red: '#e74c3c', blue: '#2f7fd1', green: '#27ae60', yellow: '#f4c430', orange: '#ee7d1a', purple: '#8e44ad', pink: '#ff7eb6' };
+const HAIR = { black: '#222', brown: '#6b4226', blond: '#f0c94a', red: '#c4422a' };
+const SKIN = ['#f5d0b5', '#e8b48f', '#c98c63', '#9c6544', '#6e4630'];
+function personSVG(p) {
+  const hc = HAIR[p.hair], sc = COLORS[p.shirt], sk = p.skin;
+  const longHair = p.len === 'long' ? `<path d="M28 42 Q24 78 32 96 L40 96 L40 50 Z M72 42 Q76 78 68 96 L60 96 L60 50 Z" fill="${hc}"/>` : '';
+  const hair = `<path d="M29 44 Q30 18 50 18 Q70 18 71 44 Q62 32 50 33 Q38 32 29 44 Z" fill="${hc}"/>`;
+  const glasses = p.glasses ? `<g fill="none" stroke="#222" stroke-width="2.5"><circle cx="42" cy="46" r="6.5"/><circle cx="58" cy="46" r="6.5"/><path d="M48.5 46 H51.5"/></g>` : '';
+  const hat = p.hat ? `<path d="M27 36 Q30 12 50 12 Q70 12 73 36 Z" fill="${COLORS[p.hatc]}"/><rect x="22" y="33" width="56" height="6" rx="3" fill="${COLORS[p.hatc]}"/>` : '';
+  return `<svg viewBox="0 0 100 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  ${longHair}
+  <rect x="24" y="76" width="52" height="46" rx="16" fill="${sc}"/>
+  <rect x="44" y="64" width="12" height="14" fill="${sk}"/>
+  <rect x="30" y="118" width="16" height="34" rx="6" fill="#3b4a5a"/><rect x="54" y="118" width="16" height="34" rx="6" fill="#3b4a5a"/>
+  <rect x="14" y="80" width="12" height="34" rx="6" fill="${sc}"/><rect x="74" y="80" width="12" height="34" rx="6" fill="${sc}"/>
+  <circle cx="20" cy="116" r="6" fill="${sk}"/><circle cx="80" cy="116" r="6" fill="${sk}"/>
+  <circle cx="50" cy="46" r="21" fill="${sk}"/>
+  ${hair}${hat}
+  <circle cx="42" cy="47" r="2.4" fill="#222"/><circle cx="58" cy="47" r="2.4" fill="#222"/>
+  <path d="M43 56 Q50 62 57 56" stroke="#7a3b2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  ${glasses}
+  </svg>`;
+}
+const Detective = {
+  randPerson() {
+    const c = Object.keys(COLORS);
+    return { g: pick(['boy', 'girl']), hair: pick(Object.keys(HAIR)), len: pick(['short', 'long']), shirt: pick(c), glasses: Math.random() < .3, hat: Math.random() < .25, hatc: pick(c), skin: pick(SKIN) };
+  },
+  keys() { return S.pack.l === 1 ? ['g', 'shirt'] : S.pack.l === 2 ? ['g', 'shirt', 'hair'] : ['g', 'shirt', 'hair', 'len', 'extra']; },
+  match(a, b, keys) { return keys.every(k => k === 'extra' ? (a.glasses === b.glasses && a.hat === b.hat) : a[k] === b[k]); },
+  start() { G = { i: 0, firstTry: 0, found: [], tries: 0, line: '' }; this.next(); },
+  describe(t) {
+    const he = t.g === 'boy' ? 'He' : 'She';
+    if (S.pack.l === 1) return 'Find the ' + t.g + ' with ' + art(t.shirt) + ' ' + t.shirt + ' shirt.';
+    if (S.pack.l === 2) return 'Find the ' + t.g + '. ' + he + ' has ' + t.hair + ' hair. ' + he + ' is wearing ' + art(t.shirt) + ' ' + t.shirt + ' shirt.';
+    let s = 'Find the ' + t.g + '. ' + he + ' has ' + t.len + ' ' + t.hair + ' hair. ' + he + ' is wearing ' + art(t.shirt) + ' ' + t.shirt + ' shirt';
+    s += t.hat ? ' and a hat.' : '.';
+    s += t.glasses ? ' ' + he + ' has glasses.' : ' ' + he + " doesn't have glasses.";
+    return s;
+  },
+  next() {
+    if (G.i >= ROUNDS) return finish('Super detective!', '🔎'.repeat(Math.max(1, G.firstTry)), G.firstTry + ' de ' + ROUNDS + ' a la primera.', () => this.start());
+    dots(ROUNDS, G.i); G.tries = 0;
+    const keys = this.keys(), n = S.pack.l === 1 ? 6 : S.pack.l === 2 ? 8 : 10;
+    const t = this.randPerson(); const crowd = [t];
+    let guard = 0;
+    while (crowd.length < n && guard++ < 500) {
+      let p;
+      if (Math.random() < .6) { // near miss: copy target and change one described feature
+        p = Object.assign({}, t, { skin: pick(SKIN), hatc: pick(Object.keys(COLORS)) });
+        const k = pick(keys);
+        if (k === 'g') p.g = t.g === 'boy' ? 'girl' : 'boy';
+        else if (k === 'shirt') p.shirt = pick(Object.keys(COLORS).filter(c => c !== t.shirt));
+        else if (k === 'hair') p.hair = pick(Object.keys(HAIR).filter(c => c !== t.hair));
+        else if (k === 'len') p.len = t.len === 'short' ? 'long' : 'short';
+        else { if (Math.random() < .5) p.glasses = !t.glasses; else p.hat = !t.hat; }
+      } else p = this.randPerson();
+      if (!this.match(p, t, keys)) crowd.push(p);
+    }
+    G.t = t; G.keys = keys; G.line = this.describe(t);
+    const st = $('stage'); st.innerHTML = '';
+    st.append(bubble('🕵️', G.line));
+    const grid = el('div', { class: 'crowd' });
+    shuffle(crowd).forEach(p => {
+      const b = el('button', { class: 'person', 'aria-label': 'Person', onclick: ev => this.choose(p, ev.currentTarget) });
+      b.innerHTML = personSVG(p); grid.append(b);
+    });
+    st.append(grid);
+    setTimeout(() => speak(G.line), 250);
+  },
+  choose(p, btn) {
+    if (p === G.t) {
+      sfx.ok(); if (G.tries === 0) G.firstTry++;
+      btn.classList.add('glow'); setLine(pick(['Yes! You found the ' + p.g + '!', 'Great job, detective!', 'That is right!']));
+      toast('🔎 ✔'); setTimeout(() => { G.i++; this.next(); }, 1500); return;
+    }
+    G.tries++; sfx.soft(); btn.classList.add('no');
+    const t = G.t; const that = 'That ' + p.g;
+    let why;
+    if (p.g !== t.g) why = 'That is a ' + p.g + '. Find the ' + t.g + '.';
+    else if (p.shirt !== t.shirt) why = that + ' is wearing ' + art(p.shirt) + ' ' + p.shirt + ' shirt. Find the ' + t.shirt + ' shirt.';
+    else if (G.keys.includes('hair') && p.hair !== t.hair) why = that + ' has ' + p.hair + ' hair. Find ' + t.hair + ' hair.';
+    else if (G.keys.includes('len') && p.len !== t.len) why = that + ' has ' + p.len + ' hair. Find ' + t.len + ' hair.';
+    else if (p.hat !== t.hat) why = that + (p.hat ? ' is wearing a hat.' : " isn't wearing a hat.") + ' Listen again!';
+    else why = that + (p.glasses ? ' has glasses.' : " doesn't have glasses.") + ' Listen again!';
+    setLine(why);
+  }
+};
+
+/* ===================== GAME 4: PARTNER ERRANDS ===================== */
+const FURN = [
+  { w: 'bed', e: '🛏️', z: ['on', 'under'] }, { w: 'chair', e: '🪑', z: ['on', 'under'] },
+  { w: 'sofa', e: '🛋️', z: ['on', 'under'] }, { w: 'box', e: '📦', z: ['in', 'on'] }, { w: 'basket', e: '🧺', z: ['in', 'under'] }
+];
+const Pairs = {
+  start() {
+    const things = shuffle(usable(S.pack, PICKABLE).filter(t => !(t.u && /s$/.test(t.w)))).slice(0, 4);
+    const furn = shuffle(FURN).slice(0, 3);
+    if (!furn.some(f => f.z.includes('in'))) furn[2] = FURN[3];
+    G = { things, furn, i: 0, score: 0, tries: 0, placed: {}, sel: null, turn: 0, line: '' };
+    this.newMission();
+  },
+  newMission() {
+    if (G.i >= ROUNDS) return finish('Great teamwork!', '🤝'.repeat(Math.max(1, G.score)), G.score + ' recados a la primera, juntos.', () => this.start());
+    const l = S.pack.l;
+    const preps = l === 1 ? ['in', 'on'] : ['in', 'on', 'under'];
+    const mk = (avoid) => {
+      for (let k = 0; k < 50; k++) {
+        const t = pick(G.things), f = pick(G.furn), z = pick(f.z.filter(x => preps.includes(x)).length ? f.z.filter(x => preps.includes(x)) : f.z);
+        if (!avoid || avoid.t !== t) return { t, f, z };
+      }
+    };
+    const m1 = mk(); G.mission = [m1];
+    if (l === 3 && G.things.length > 1) G.mission.push(mk(m1));
+    G.line = G.mission.map(m => 'put ' + npThe(m.t) + ' ' + m.z + ' the ' + m.f.w).join(' and ');
+    G.line = cap(G.line) + '.';
+    G.tries = 0; this.speakerView();
+  },
+  card(m) {
+    const pos = m.z === 'in' ? 'in c' : m.z + ' c';
+    return el('div', { class: 'scenecard' }, el('div', { class: 'f' }, m.f.e), el('div', { class: 'o ' + pos }, m.t.e));
+  },
+  speakerView() {
+    dots(ROUNDS, G.i);
+    const a = G.turn % 2 === 0 ? 'A' : 'B', b = a === 'A' ? 'B' : 'A';
+    const st = $('stage'); st.innerHTML = '';
+    const mc = el('div', { class: 'mission' },
+      el('div', { class: 'role' }, '👀 Player ' + a + ': look at the card and say it in English. Player ' + b + ': don\'t look!'));
+    const cards = el('div', { class: 'row', style: 'justify-content:center;gap:24px' });
+    G.mission.forEach(m => cards.append(this.card(m)));
+    mc.append(cards);
+    if (S.showText) mc.append(el('div', { class: 'big-sent' }, G.line));
+    mc.append(el('div', { class: 'actions' },
+      el('button', { class: 'btn alt', onclick: () => speak(G.line) }, '🔊 Help me say it'),
+      el('button', { class: 'btn sun', onclick: () => this.doerView() }, '🙈 I said it! Hide the card')));
+    st.append(el('div', { class: 'center' }, mc));
+  },
+  doerView() {
+    sfx.tap();
+    const b = G.turn % 2 === 0 ? 'B' : 'A';
+    G.placed = {}; G.sel = null;
+    const st = $('stage'); st.innerHTML = '';
+    st.append(el('div', { class: 'role', style: 'font-size:1.05rem' }, '👂 Player ' + b + ': do what your partner said. Tap a thing, then tap where it goes.'));
+    const loose = el('div', { class: 'loose', id: 'loose' }); st.append(loose);
+    const room = el('div', { class: 'room2' });
+    G.furn.forEach(f => {
+      const box = el('div', { class: 'furn' });
+      const zones = {};
+      f.z.forEach(z => zones[z] = el('button', { class: 'zone' + (z === 'in' ? ' in' : ''), 'data-f': f.w, 'data-z': z, 'aria-label': z + ' the ' + f.w, onclick: () => this.drop(f, z) }, el('small', null, z)));
+      if (zones.on) box.append(zones.on);
+      box.append(el('div', { class: 'fe' }, f.e));
+      if (zones.in) box.append(zones.in);
+      box.append(el('div', { class: 'fn' }, f.w));
+      if (zones.under) box.append(zones.under);
+      room.append(box);
+    });
+    st.append(room);
+    st.append(el('div', { class: 'actions' }, el('button', { class: 'btn sun', onclick: () => this.check() }, '✔ Check')));
+    this.drawLoose();
+  },
+  drawLoose() {
+    const lo = $('loose'); lo.innerHTML = '';
+    G.things.forEach(t => {
+      if (G.placed[t.w]) return;
+      lo.append(el('button', { class: 'thing' + (G.sel === t ? ' sel' : ''), 'aria-label': t.w, onclick: () => { G.sel = t; sfx.tap(); speak(t.w, 1); this.drawLoose(); } }, t.e));
+    });
+    if (!lo.children.length) lo.append(el('small', { style: 'color:var(--muted)' }, 'Tap a thing in the room to move it again.'));
+    document.querySelectorAll('.zone').forEach(zb => {
+      zb.querySelectorAll('.pl').forEach(x => x.remove());
+      G.things.forEach(t => {
+        const p = G.placed[t.w];
+        if (p && p.f === zb.dataset.f && p.z === zb.dataset.z) zb.append(el('span', { class: 'pl', onclick: ev => { ev.stopPropagation(); delete G.placed[t.w]; G.sel = t; this.drawLoose(); } }, t.e));
+      });
+    });
+  },
+  drop(f, z) {
+    if (!G.sel) { toast('👆 Tap a thing first'); return; }
+    sfx.tap(); G.placed[G.sel.w] = { f: f.w, z }; speak(z + ' the ' + f.w, 1); G.sel = null; this.drawLoose();
+  },
+  check() {
+    const ok = G.mission.every(m => { const p = G.placed[m.t.w]; return p && p.f === m.f.w && p.z === m.z; });
+    const st = $('stage'); st.innerHTML = '';
+    const mc = el('div', { class: 'mission' });
+    const cards = el('div', { class: 'row', style: 'justify-content:center;gap:24px' });
+    G.mission.forEach(m => cards.append(this.card(m)));
+    if (ok) {
+      sfx.ok(); if (G.tries === 0) G.score++;
+      mc.append(el('div', { style: 'font-size:2.6rem' }, '🎉'), el('div', { class: 'big-sent' }, 'Yes! ' + G.line), cards,
+        el('div', { class: 'role' }, 'Now switch: the other player looks at the card.'),
+        el('button', { class: 'btn sun', onclick: () => { G.i++; G.turn++; this.newMission(); } }, 'Next ➜'));
+      speak('Yes! Great teamwork!');
+    } else {
+      G.tries++; sfx.soft();
+      mc.append(el('div', { style: 'font-size:2.2rem' }, '🤔'), el('div', { class: 'big-sent' }, "Not yet! Let's look at the card together."), cards,
+        el('div', { class: 'big-sent', style: 'font-weight:normal' }, G.line),
+        el('div', { class: 'actions' },
+          el('button', { class: 'btn alt', onclick: () => speak(G.line) }, '🔊 Listen'),
+          el('button', { class: 'btn sun', onclick: () => this.doerView() }, '🔁 Try again')));
+      speak("Not yet! Let's look together. " + G.line);
+    }
+    st.append(el('div', { class: 'center' }, mc));
+  }
+};
+
+/* ===================== boot ===================== */
+async function boot() {
+  const m = location.hash.match(/#g=([\w-]+)/);
+  if (m) {
+    try {
+      S.pack = await decodePack(m[1]); S.student = true;
+      $('stuTitle').textContent = S.pack.t;
+      document.title = S.pack.t + ' · Plan & Play';
+      gameCards($('stuGrid'), true); show('student'); return;
+    } catch (e) { status('El enlace del juego está dañado. Pide uno nuevo a tu docente.', true); }
+  }
+  const last = store.get('lastPack', null);
+  if (last && last.items) {
+    $('resumeRow').append(el('button', { class: 'btn ghost', onclick: () => openReview(last) }, '↩ Seguir con: ' + last.t));
+  }
+  show('home');
+}
+window.addEventListener('hashchange', () => location.reload());
+boot();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
