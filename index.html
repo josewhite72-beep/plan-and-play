@@ -55,6 +55,9 @@ label.file input{display:none}
 .item{display:grid;grid-template-columns:64px 1fr 120px 44px 44px;gap:8px;align-items:center}
 .item.warn input[type=text]:not(.emo){border-color:var(--sun);background:#fff8e6}
 .absrow{display:grid;grid-template-columns:1fr 150px 110px 44px 44px;gap:8px;align-items:center}
+.sugrow{display:grid;grid-template-columns:56px 1fr 52px 44px;gap:8px;align-items:center}
+.sugrow .se{font-size:1.8rem;text-align:center}
+.ok{border:0;background:var(--brand);color:#fff;border-radius:10px;min-height:44px;font-size:1.1rem}
 .phrow{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center}
 .absrow>*,.phrow>*{min-width:0}
 .absrow input,.absrow select,.phrow input{width:100%}
@@ -84,6 +87,21 @@ label.file input{display:none}
 .drum{border:0;border-radius:50%;width:170px;height:170px;background:radial-gradient(circle at 40% 35%,#ffcf6b,#e8664a);color:#fff;font-size:1.8rem;font-weight:bold;box-shadow:0 9px 0 #a8442e}
 .drum.hit{transform:translateY(6px);box-shadow:0 3px 0 #a8442e}
 .wordpic{font-size:3.6rem;line-height:1}
+.msgscene{border-radius:18px;padding:14px 16px 22px;min-height:140px;position:relative;transition:box-shadow .3s}
+.msgscene .mhead{font-weight:bold;font-size:.9rem;margin-bottom:8px;opacity:.75;letter-spacing:.5px}
+.msgscene.banner{background:repeating-linear-gradient(45deg,#ffe08a 0 22px,#ffd166 22px 44px);border:4px solid #c98f00}
+.msgscene.headline{background:#fbfaf6;border:2px solid #333;font-family:Georgia,"Times New Roman",serif}
+.msgscene.headline .mhead{border-bottom:3px double #333;padding-bottom:4px;text-align:center;font-size:1.05rem;opacity:1}
+.msgscene.chat{background:#dff3e4;border-radius:22px 22px 22px 6px;border:2px solid #b9dcc3}
+.msgscene.done{box-shadow:0 0 0 6px var(--ok)}
+.slots{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:center}
+.slot{min-width:58px;min-height:46px;border-bottom:3px dashed rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:bold;padding:2px 6px}
+.slot.filled{border-bottom-color:transparent;animation:pop .2s}
+.slot[data-p]:empty::after{content:attr(data-p);margin-left:auto;padding-left:6px}
+.burst{position:absolute;right:12px;top:6px;font-size:1.6rem;animation:pop .3s}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:6px 0}
+.tile{border:0;background:#fff;border-radius:12px;padding:10px 16px;font-size:1.25rem;font-weight:bold;box-shadow:0 3px 0 #d8c59c;min-height:52px;min-width:52px}
+.tile.used{visibility:hidden}
 .item>*{min-width:0}
 .item input[type=text],.item select{width:100%}
 .item input.emo{text-align:center;font-size:1.5rem;padding:4px;width:64px}
@@ -253,6 +271,12 @@ label.file input{display:none}
       <div class="items" id="itemList"></div>
       <div class="row" style="margin-top:10px"><button class="btn alt" id="btnAddItem">+ Agregar palabra</button></div>
     </div>
+    <div class="card hidden" id="sugCard">
+      <h2>Objetos relacionados (sugeridos)</h2>
+      <p class="note" style="margin-top:0">No están en el planeamiento, pero acompañan el tema. Toca ✔ para usarlos en los juegos o ✕ para descartarlos.</p>
+      <div class="items" id="sugList"></div>
+      <div class="row" style="margin-top:10px"><button class="btn alt" id="btnSugAll">✔ Aceptar todos</button></div>
+    </div>
     <div class="card">
       <h2>Palabras sin dibujo</h2>
       <p class="note" style="margin-top:0">Vocabulario abstracto del tema (news, community, celebration…). Se usa en «¡Alto, reportero!» y «Chant del tema». Las sílabas llevan la fuerte en MAYÚSCULAS: com-MU-ni-ty. Marca «evento» si es algo que pasa en un lugar y día (parade, fair).</p>
@@ -356,7 +380,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ===================== dictionary ===================== */
 // word|emoji|kind|u (u = uncountable or always-plural: never counted)
-const DICT_SRC = `apple|🍎|food;banana|🍌|food;orange|🍊|food;grapes|🍇|food|u;watermelon|🍉|food;strawberry|🍓|food;pineapple|🍍|food;mango|🥭|food;pear|🍐|food;peach|🍑|food;cherry|🍒|food;lemon|🍋|food;coconut|🥥|food;tomato|🍅|food;carrot|🥕|food;corn|🌽|food|u;potato|🥔|food;onion|🧅|food;broccoli|🥦|food|u;lettuce|🥬|food|u;cucumber|🥒|food;bread|🍞|food|u;cheese|🧀|food|u;egg|🥚|food;rice|🍚|food|u;meat|🥩|food|u;chicken|🍗|food|u;hamburger|🍔|food;hot dog|🌭|food;pizza|🍕|food;sandwich|🥪|food;taco|🌮|food;cake|🍰|food;cookie|🍪|food;candy|🍬|food;ice cream|🍦|food;chocolate|🍫|food|u;soup|🍲|food|u;salad|🥗|food|u;pancake|🥞|food;popcorn|🍿|food|u;cereal|🥣|food|u;noodles|🍜|food|u;french fries|🍟|food|u;donut|🍩|food;cupcake|🧁|food;honey|🍯|food|u;butter|🧈|food|u;milk|🥛|drink|u;water|💧|drink|u;juice|🧃|drink|u;coffee|☕|drink|u;tea|🍵|drink|u;soda|🥤|drink|u;ball|⚽|toy;doll|🪆|toy;teddy bear|🧸|toy;kite|🪁|toy;car|🚗|toy;train|🚂|toy;robot|🤖|toy;puzzle|🧩|toy;yo-yo|🪀|toy;balloon|🎈|toy;drum|🥁|toy;guitar|🎸|toy;bicycle|🚲|toy;bike|🚲|toy;skateboard|🛹|toy;video game|🎮|toy;book|📕|school;pencil|✏️|school;pen|🖊️|school;crayon|🖍️|school;ruler|📏|school;scissors|✂️|school|u;backpack|🎒|school;notebook|📓|school;paper|📄|school|u;computer|💻|school;paintbrush|🖌️|school;map|🗺️|school;abacus|🧮|school;globe|🌎|school;shirt|👕|clothes;t-shirt|👕|clothes;pants|👖|clothes|u;jeans|👖|clothes|u;dress|👗|clothes;shorts|🩳|clothes|u;socks|🧦|clothes|u;shoes|👟|clothes|u;sneakers|👟|clothes|u;boots|👢|clothes|u;hat|👒|clothes;cap|🧢|clothes;coat|🧥|clothes;jacket|🧥|clothes;scarf|🧣|clothes;gloves|🧤|clothes|u;glasses|👓|clothes|u;sunglasses|🕶️|clothes|u;tie|👔|clothes;swimsuit|🩱|clothes;sandals|👡|clothes|u;dog|🐶|animal;cat|🐱|animal;bird|🐦|animal;fish|🐟|animal|u;rabbit|🐰|animal;mouse|🐭|animal;horse|🐴|animal;cow|🐮|animal;pig|🐷|animal;sheep|🐑|animal|u;hen|🐔|animal;duck|🦆|animal;frog|🐸|animal;lion|🦁|animal;tiger|🐯|animal;elephant|🐘|animal;monkey|🐵|animal;bear|🐻|animal;giraffe|🦒|animal;zebra|🦓|animal;snake|🐍|animal;turtle|🐢|animal;butterfly|🦋|animal;bee|🐝|animal;ant|🐜|animal;spider|🕷️|animal;owl|🦉|animal;penguin|🐧|animal;dolphin|🐬|animal;whale|🐳|animal;shark|🦈|animal;crocodile|🐊|animal;sloth|🦥|animal;parrot|🦜|animal;chair|🪑|object;lamp|💡|object;phone|📱|object;cell phone|📱|object;key|🔑|object;cup|🍵|object;plate|🍽️|object;spoon|🥄|object;fork|🍴|object;knife|🔪|object;bottle|🍼|object;umbrella|☂️|object;box|📦|object;basket|🧺|object;toothbrush|🪥|object;soap|🧼|object|u;broom|🧹|object;bucket|🪣|object;mirror|🪞|object;camera|📷|object;bag|👜|object;wallet|👛|object;watch|⌚|object;clock|🕰️|object;flower|🌸|object;tree|🌳|object;star|⭐|object;sun|☀️|object;moon|🌙|object;candle|🕯️|object;gift|🎁|object;present|🎁|object;kitchen|🍳|place;bedroom|🛏️|place;bathroom|🛁|place;living room|🛋️|place;dining room|🍽️|place;garden|🌻|place;classroom|🏫|place;library|📚|place;playground|🛝|place;park|🏞️|place;supermarket|🛒|place;market|🛒|place;hospital|🏥|place;school|🏫|place;beach|🏖️|place;store|🏪|place;shop|🏪|place;restaurant|🍽️|place;farm|🚜|place;bank|🏦|place;zoo|🦓|place;cafeteria|🥪|place;garage|🚗|place;office|🗄️|place`;
+const DICT_SRC = `apple|🍎|food;banana|🍌|food;orange|🍊|food;grapes|🍇|food|u;watermelon|🍉|food;strawberry|🍓|food;pineapple|🍍|food;mango|🥭|food;pear|🍐|food;peach|🍑|food;cherry|🍒|food;lemon|🍋|food;coconut|🥥|food;tomato|🍅|food;carrot|🥕|food;corn|🌽|food|u;potato|🥔|food;onion|🧅|food;broccoli|🥦|food|u;lettuce|🥬|food|u;cucumber|🥒|food;bread|🍞|food|u;cheese|🧀|food|u;egg|🥚|food;rice|🍚|food|u;meat|🥩|food|u;chicken|🍗|food|u;hamburger|🍔|food;hot dog|🌭|food;pizza|🍕|food;sandwich|🥪|food;taco|🌮|food;cake|🍰|food;cookie|🍪|food;candy|🍬|food;ice cream|🍦|food;chocolate|🍫|food|u;soup|🍲|food|u;salad|🥗|food|u;pancake|🥞|food;popcorn|🍿|food|u;cereal|🥣|food|u;noodles|🍜|food|u;french fries|🍟|food|u;donut|🍩|food;cupcake|🧁|food;honey|🍯|food|u;butter|🧈|food|u;milk|🥛|drink|u;water|💧|drink|u;juice|🧃|drink|u;coffee|☕|drink|u;tea|🍵|drink|u;soda|🥤|drink|u;ball|⚽|toy;doll|🪆|toy;teddy bear|🧸|toy;kite|🪁|toy;car|🚗|toy;train|🚂|toy;robot|🤖|toy;puzzle|🧩|toy;yo-yo|🪀|toy;balloon|🎈|toy;drum|🥁|toy;guitar|🎸|toy;bicycle|🚲|toy;bike|🚲|toy;skateboard|🛹|toy;video game|🎮|toy;book|📕|school;pencil|✏️|school;pen|🖊️|school;crayon|🖍️|school;ruler|📏|school;scissors|✂️|school|u;backpack|🎒|school;notebook|📓|school;paper|📄|school|u;computer|💻|school;paintbrush|🖌️|school;map|🗺️|school;abacus|🧮|school;globe|🌎|school;shirt|👕|clothes;t-shirt|👕|clothes;pants|👖|clothes|u;jeans|👖|clothes|u;dress|👗|clothes;shorts|🩳|clothes|u;socks|🧦|clothes|u;shoes|👟|clothes|u;sneakers|👟|clothes|u;boots|👢|clothes|u;hat|👒|clothes;cap|🧢|clothes;coat|🧥|clothes;jacket|🧥|clothes;scarf|🧣|clothes;gloves|🧤|clothes|u;glasses|👓|clothes|u;sunglasses|🕶️|clothes|u;tie|👔|clothes;swimsuit|🩱|clothes;sandals|👡|clothes|u;dog|🐶|animal;cat|🐱|animal;bird|🐦|animal;fish|🐟|animal|u;rabbit|🐰|animal;mouse|🐭|animal;horse|🐴|animal;cow|🐮|animal;pig|🐷|animal;sheep|🐑|animal|u;hen|🐔|animal;duck|🦆|animal;frog|🐸|animal;lion|🦁|animal;tiger|🐯|animal;elephant|🐘|animal;monkey|🐵|animal;bear|🐻|animal;giraffe|🦒|animal;zebra|🦓|animal;snake|🐍|animal;turtle|🐢|animal;butterfly|🦋|animal;bee|🐝|animal;ant|🐜|animal;spider|🕷️|animal;owl|🦉|animal;penguin|🐧|animal;dolphin|🐬|animal;whale|🐳|animal;shark|🦈|animal;crocodile|🐊|animal;sloth|🦥|animal;parrot|🦜|animal;chair|🪑|object;lamp|💡|object;phone|📱|object;cell phone|📱|object;key|🔑|object;cup|🍵|object;plate|🍽️|object;spoon|🥄|object;fork|🍴|object;knife|🔪|object;bottle|🍼|object;umbrella|☂️|object;box|📦|object;basket|🧺|object;toothbrush|🪥|object;soap|🧼|object|u;broom|🧹|object;bucket|🪣|object;mirror|🪞|object;camera|📷|object;bag|👜|object;wallet|👛|object;watch|⌚|object;clock|🕰️|object;flower|🌸|object;tree|🌳|object;star|⭐|object;sun|☀️|object;moon|🌙|object;candle|🕯️|object;gift|🎁|object;present|🎁|object;microphone|🎤|object;newspaper|📰|object;bus|🚌|toy;bed|🛏️|object;letter|✉️|object;trophy|🏆|object;medal|🏅|object;ticket|🎟️|object;flag|🚩|object;recycling bin|♻️|object;plant|🪴|object;money|💵|object|u;coin|🪙|object;stethoscope|🩺|object;kitchen|🍳|place;bedroom|🛏️|place;bathroom|🛁|place;living room|🛋️|place;dining room|🍽️|place;garden|🌻|place;classroom|🏫|place;library|📚|place;playground|🛝|place;park|🏞️|place;supermarket|🛒|place;market|🛒|place;hospital|🏥|place;school|🏫|place;beach|🏖️|place;store|🏪|place;shop|🏪|place;restaurant|🍽️|place;farm|🚜|place;bank|🏦|place;zoo|🦓|place;cafeteria|🥪|place;garage|🚗|place;office|🗄️|place`;
 const DICT = DICT_SRC.split(';').map(s => { const [w, e, k, u] = s.split('|'); return { w, e, k, u: !!u }; });
 const DMAP = {}; DICT.forEach(d => { if (!DMAP[d.w]) DMAP[d.w] = d; });
 const PICKABLE = ['food','drink','toy','school','clothes','object','animal'];
@@ -413,6 +437,31 @@ function parseSyl(str) {
 }
 const ENG_FN = new Set('the a an is are was were i you he she it we they my your his her our their can do does did what where when who why how have has had to in on at please this that there of for with and but yesterday today'.split(' '));
 const ESP_FN = new Set('de la el los las para con que del por una es son se al lo como más su sus en y estudiantes docente actividad'.split(' '));
+const THEME_MAP = [
+  [/\b(news|report|reporter|journalis\w*|headline|interview|article|periodis\w*|noticia\w*)\b/i, ['microphone','camera','newspaper','notebook','pen','computer']],
+  [/\b(feeling\w*|emotion\w*|sentimiento\w*|emocion\w*)\b/i, ['gift','balloon','teddy bear','flower','letter','ball']],
+  [/\b(community|neighbo\w*|town|city|comunidad|barrio)\b/i, ['bus','bicycle','tree','flower','bag','letter']],
+  [/\b(famil\w*)\b/i, ['cake','gift','teddy bear','car','book','ball']],
+  [/\b(school|classroom|escuela|aula|útiles|utiles)\b/i, ['book','pencil','ruler','backpack','crayon','notebook']],
+  [/\b(food|eat\w*|meal|healthy|nutrition|lunch|breakfast|comida|alimento\w*)\b/i, ['apple','banana','carrot','milk','bread','egg']],
+  [/\b(animal\w*|pet\w*|zoo|farm|granja|mascota\w*)\b/i, ['dog','cat','cow','pig','horse','duck']],
+  [/\b(cloth\w*|weather|season\w*|wear|ropa|clima)\b/i, ['coat','umbrella','hat','scarf','boots','sunglasses']],
+  [/\b(sport\w*|exercis\w*|deporte\w*|health\w*|salud)\b/i, ['ball','bicycle','skateboard','sneakers','water','medal']],
+  [/\b(birthday|party|celebrat\w*|holiday\w*|festival|carnival|fiesta\w*|cumpleaños)\b/i, ['cake','balloon','gift','candle','cupcake','flag']],
+  [/\b(house|home|room\w*|casa|hogar)\b/i, ['chair','lamp','bed','key','clock','mirror']],
+  [/\b(transport\w*|travel\w*|trip|vacation\w*|viaje\w*)\b/i, ['car','train','bus','bag','map','camera']],
+  [/\b(environment|recycl\w*|nature|plant\w*|garden|ambiente|reciclaj\w*)\b/i, ['tree','flower','plant','recycling bin','bottle','bucket']],
+  [/\b(job\w*|occupation\w*|profession\w*|work\w*|trabajo\w*|oficio\w*)\b/i, ['computer','stethoscope','broom','camera','pen','phone']],
+  [/\b(music|art|hobb\w*|música|arte)\b/i, ['guitar','drum','paintbrush','crayon','camera','book']],
+  [/\b(shop\w*|market|store|money|buy\w*|compra\w*|tienda|mercado)\b/i, ['bag','wallet','coin','basket','apple','bread']],
+  [/\b(hygien\w*|clean\w*|body|higiene|cuerpo)\b/i, ['toothbrush','soap','mirror','bucket','broom','water']],
+  [/\b(routine\w*|daily|time|rutina\w*)\b/i, ['clock','watch','toothbrush','backpack','bed','book']]
+];
+function suggestRelated(text, have) {
+  const out = [];
+  THEME_MAP.forEach(([re, ws]) => { if (re.test(text)) ws.forEach(w => { const d = DMAP[w]; if (d && !have.has(w) && !out.some(x => x.w === w || x.e === d.e)) out.push({ w: d.w, e: d.e, k: d.k, u: d.u }); }); });
+  return out.slice(0, 8);
+}
 function findPhrases(text) {
   const out = [];
   text.split(/\n+/).forEach(line => {
@@ -569,7 +618,8 @@ function localExtract(text) {
     v: 1, t: first.slice(0, 70), l: guessLevel(text),
     items: found.filter(x => x.k !== 'place').slice(0, 16),
     places: found.filter(x => x.k === 'place').slice(0, 6),
-    abs: abs.slice(0, 16), phr: findPhrases(text)
+    abs: abs.slice(0, 16), phr: findPhrases(text),
+    sug: suggestRelated(text, new Set(found.map(x => x.w).concat(abs.map(x => x.w))))
   };
 }
 const AI_SYS = `You extract classroom content from an English-as-a-foreign-language lesson plan for primary school children (the plan may be in Spanish or English) so it can feed classroom games.
@@ -579,9 +629,10 @@ Return ONLY a JSON object:
  "items": [{"word": concrete English noun in singular, lowercase, "emoji": ONE emoji that clearly shows it, "kind": one of food|drink|toy|school|clothes|object|animal, "uncountable": true if uncountable or always plural (milk, rice, pants), "syllables": see below}],
  "abstract": [{"word": other key English vocabulary of the plan that cannot be shown as one object a child can hold or point at (news, event, community, celebration, interview, feelings, jobs), lowercase, "syllables": see below, "event": true only if it names something that happens at a time and place (parade, fair, party, contest)}],
  "places": [{"word": English place or room, lowercase, "emoji": one emoji}],
- "phrases": [up to 12 short model sentences or questions in English copied from the plan (structures, dialogues, examples), 3 to 14 words each]}
+ "phrases": [up to 12 short model sentences or questions in English copied from the plan (structures, dialogues, examples), 3 to 14 words each],
+ "related": [4 to 8 concrete objects NOT in the plan but closely tied to its topic, that a child could hold or point at in that situation (for a news topic: microphone, camera, newspaper), same fields as items]}
 "syllables": the word split with hyphens and the stressed syllable in CAPITALS, for example "com-MU-ni-ty", "ba-NA-na", "CEL-e-brate", one-syllable words fully in capitals ("BALL").
-Rules: items are ONLY concrete, picturable things (food, clothes, toys, animals, school objects); everything else goes to abstract; never invent words or sentences that are not in the plan; never put the same word in two lists; up to 16 items and 16 abstract words; places only if the plan mentions them.`;
+Rules: items are ONLY concrete, picturable things (food, clothes, toys, animals, school objects); everything else goes to abstract; never invent words or sentences that are not in the plan (except in "related"); never put the same word in two lists; up to 16 items and 16 abstract words; places only if the plan mentions them.`;
 async function callChat(url, key, model, extra, text) {
   const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 45000);
   try {
@@ -634,7 +685,13 @@ function normalizeAI(j, text) {
   });
   abs = dedupe(abs).filter(a => !keep.some(i => i.w === a.w));
   const phr = [...new Set((j.phrases || []).map(x => String(x).trim()).filter(x => x.split(/\s+/).length >= 2 && x.length <= 120))].slice(0, 12);
-  return { v: 1, t: String(j.title || 'My class').slice(0, 70), l: lv, items: dedupe(keep).slice(0, 16), places: dedupe(places).slice(0, 6), abs: abs.slice(0, 16), phr: phr.length ? phr : findPhrases(text) };
+  const have = new Set(keep.map(x => x.w).concat(abs.map(x => x.w)));
+  let sug = (j.related || []).filter(i => i && i.word).map(i => {
+    const w = String(i.word).toLowerCase().trim(); const d = DMAP[w];
+    return { w, e: (i.emoji || (d && d.e) || '').trim(), k: d ? d.k : okKind(i.kind), u: d ? d.u : !!i.uncountable };
+  }).filter(x => x.e && !have.has(x.w) && !isAbstractish(x.w));
+  if (sug.length < 4) sug = dedupe(sug.concat(suggestRelated(text, have)));
+  return { v: 1, t: String(j.title || 'My class').slice(0, 70), l: lv, items: dedupe(keep).slice(0, 16), places: dedupe(places).slice(0, 6), abs: abs.slice(0, 16), phr: phr.length ? phr : findPhrases(text), sug: sug.slice(0, 8) };
 }
 function dedupe(a) { const s = new Set(); return a.filter(x => { if (s.has(x.w)) return false; s.add(x.w); return true; }); }
 
@@ -674,7 +731,7 @@ const LEVEL_NOTE = {
   2: 'Pedidos con números (two bananas), dos pistas y frases cortas.',
   3: 'Pedidos de dos cosas, tres pistas y oraciones completas.'
 };
-function fixPack(p) { p.items = p.items || []; p.places = p.places || []; p.abs = p.abs || []; p.phr = p.phr || []; return p; }
+function fixPack(p) { p.items = p.items || []; p.places = p.places || []; p.abs = p.abs || []; p.phr = p.phr || []; p.sug = p.sug || []; return p; }
 function openReview(p) { S.pack = fixPack(p); store.set('lastPack', p); renderReview(); show('review'); }
 function rowEditor(list, x, isPlace, rerender) {
   const r = el('div', { class: 'item' + (x.e ? '' : ' bad') + (!isPlace && isAbstractish(x.w) ? ' warn' : '') });
@@ -712,11 +769,21 @@ function renderReview() {
   p.items.forEach(x => il.append(rowEditor(p.items, x, false, renderReview)));
   const pl = $('placeList'); pl.innerHTML = '';
   p.places.forEach(x => pl.append(rowEditor(p.places, x, true, renderReview)));
+  const sl = $('sugList'); sl.innerHTML = '';
+  $('sugCard').classList.toggle('hidden', !p.sug.length);
+  p.sug.forEach(x => sl.append(el('div', { class: 'sugrow' }, el('div', { class: 'se' }, x.e), el('div', null, x.w),
+    el('button', { class: 'ok', 'aria-label': 'Usar ' + x.w, onclick: () => acceptSug([x]) }, '✔'),
+    el('button', { class: 'del', 'aria-label': 'Descartar ' + x.w, onclick: () => { p.sug.splice(p.sug.indexOf(x), 1); save(); renderReview(); } }, '✕'))));
   const al = $('absList'); al.innerHTML = '';
   p.abs.forEach(x => al.append(absRow(x)));
   const fl = $('phrList'); fl.innerHTML = '';
   p.phr.forEach((t, k) => fl.append(phrRow(k)));
   renderGames();
+}
+function acceptSug(list) {
+  const p = S.pack;
+  list.slice().forEach(x => { p.sug.splice(p.sug.indexOf(x), 1); if (!p.items.some(i => i.w === x.w)) p.items.push({ w: x.w, e: x.e, k: x.k, u: x.u }); });
+  save(); renderReview(); toast('✔ ' + list.length + (list.length === 1 ? ' objeto agregado' : ' objetos agregados'));
 }
 function absRow(x) {
   const p = S.pack;
@@ -745,6 +812,7 @@ function phrRow(k) {
 }
 $('btnAddItem').onclick = () => { S.pack.items.push({ w: '', e: '', k: 'object', u: false }); save(); renderReview(); const ins = $('itemList').querySelectorAll('input:not(.emo)'); ins[ins.length - 1].focus(); };
 $('btnAddPlace').onclick = () => { S.pack.places.push({ w: '', e: '', k: 'place' }); save(); renderReview(); const ins = $('placeList').querySelectorAll('input:not(.emo)'); ins[ins.length - 1].focus(); };
+$('btnSugAll').onclick = () => acceptSug(S.pack.sug);
 $('btnAddAbs').onclick = () => { S.pack.abs.push({ w: '', s: '', ev: false }); save(); renderReview(); const ins = $('absList').querySelectorAll('input'); ins[ins.length - 2].focus(); };
 $('btnAddPhr').onclick = () => { if (S.pack.phr.length >= 12) { toast('Máximo 12 frases'); return; } S.pack.phr.push(''); save(); renderReview(); const ins = $('phrList').querySelectorAll('input'); ins[ins.length - 1].focus(); };
 $('btnBackHome').onclick = () => show('home');
@@ -759,6 +827,7 @@ const GAMES = [
   { id: 'detective', e: '🔎', n: 'Detective', en: 'Who Is It?', d: 'Escucha la descripción y encuentra a la persona. Practica colores, ropa y pelo.', need: () => true },
   { id: 'pairs', e: '🤝', n: 'Recados en pareja', en: 'Partner Errands', d: 'Uno ve la tarjeta y la dice en inglés; el otro lo hace en el cuarto (in, on, under).', need: p => usable(p, PICKABLE).length >= 2, why: 'Necesita 2 palabras con dibujo.' },
   { id: 'reporter', e: '📰', n: '¡Alto, reportero!', en: 'Stop the Reporter!', d: 'Escucha la noticia y pulsa STOP cuando no coincida con las notas. Usa eventos, lugares, días y las frases de la clase.', need: () => true },
+  { id: 'build', e: '💬', n: 'Arma el mensaje', en: 'Build the Message', d: 'Ordena las palabras de una frase de la clase en una pancarta, un titular o un chat.', need: p => phrasesFor(p).length >= 3, why: 'Necesita 3 frases o algunas palabras con dibujo.' },
   { id: 'chant', e: '🥁', n: 'Chant del tema', en: 'Word Beat', d: 'Las palabras suenan al ritmo; toca el tambor en la sílaba fuerte. Sirve con palabras con y sin dibujo.', need: p => allWords(p).length >= 4, why: 'Necesita 4 palabras (con o sin dibujo).' }
 ];
 function allWords(p) {
@@ -782,7 +851,10 @@ function renderGames() {
   $('revSub').textContent = p.items.filter(i => i.e).length + ' con dibujo · ' + p.abs.length + ' sin dibujo · ' + p.phr.length + ' frases';
   const n = usable(p, PICKABLE).length, w = $('gameWarn');
   w.classList.toggle('hidden', n >= 3);
-  w.textContent = 'Este planeamiento tiene ' + (n === 0 ? 'ninguna palabra' : n === 1 ? 'solo 1 palabra' : 'solo ' + n + ' palabras') + ' con dibujo. Te recomiendo «¡Alto, reportero!» y «Chant del tema», que funcionan con palabras abstractas y frases.';
+  w.innerHTML = '';
+  w.append('Este planeamiento tiene ' + (n === 0 ? 'ninguna palabra' : n === 1 ? 'solo 1 palabra' : 'solo ' + n + ' palabras') + ' con dibujo. Funcionan bien «¡Alto, reportero!», «Chant del tema» y «Arma el mensaje».');
+  if (p.sug.length) w.append(el('div', { class: 'row', style: 'margin-top:8px' }, el('span', null, 'También hay ' + p.sug.length + ' objetos relacionados sugeridos (' + p.sug.map(x => x.e).join(' ') + ').'),
+    el('button', { class: 'btn sun', onclick: () => acceptSug(p.sug) }, '✔ Usarlos')));
 }
 
 /* ===================== share link ===================== */
@@ -832,7 +904,7 @@ function startGame(id) {
   const g = GAMES.find(x => x.id === id);
   $('gTitle').textContent = (S.student ? g.en : g.n) + ' · ' + S.pack.t;
   show('game');
-  ({ store: Store, find: Find, detective: Detective, pairs: Pairs, reporter: Reporter, chant: Chant })[id].start();
+  ({ store: Store, find: Find, detective: Detective, pairs: Pairs, reporter: Reporter, chant: Chant, build: Build })[id].start();
 }
 function dots(n, i) { const d = $('gDots'); d.innerHTML = ''; for (let k = 0; k < n; k++) d.append(el('i', { class: k < i ? 'done' : k === i ? 'now' : '' })); }
 function exitGame() { try { speechSynthesis.cancel(); } catch (e) {} if (G && G.cleanup) G.cleanup(); G = null; show(S.student ? 'student' : 'review'); }
@@ -1432,6 +1504,114 @@ const Chant = {
       if (!G.retry) { G.retry = true; G.timers.push(setTimeout(() => this.play(true), 1800)); }
       else G.timers.push(setTimeout(() => { G.i++; G.retry = false; this.next(); }, 1800));
     }
+  }
+};
+
+/* ===================== GAME 7: BUILD THE MESSAGE ===================== */
+const MAXW = { 1: 4, 2: 7, 3: 14 };
+function phrasesFor(p) {
+  const l = p.l, max = MAXW[l] || 7;
+  const clean = t => t.replace(/\s+/g, ' ').trim();
+  let out = (p.phr || []).map(clean).filter(t => { const n = t.split(' ').length; return n >= 2 && n <= max; });
+  if (out.length < 3) {
+    const conc = p.items.filter(x => x.w && x.e), ev = (p.abs || []).filter(x => x.ev && x.w);
+    const pl = gamePlaces(p);
+    const T = [];
+    conc.forEach(x => {
+      T.push(l === 1 ? 'I like ' + (x.u ? x.w : plural(x.w)) + '.' : 'I like ' + (x.u ? x.w : plural(x.w)) + ' very much.');
+      if (!x.u) T.push('This is ' + art(x.w) + ' ' + x.w + '.');
+      if (l > 1 && pl.length) T.push('The ' + x.w + ' is in the ' + pick(pl).w + '.');
+    });
+    if (l > 1) ev.forEach(x => T.push('There was ' + art(x.w) + ' ' + x.w + ' in the ' + pick(pl).w + '.'));
+    out = out.concat(shuffle(T).filter(t => t.split(' ').length <= max));
+  }
+  return [...new Set(out)];
+}
+const TRAPS = { was: ['were', 'is'], were: ['was', 'are'], is: ['are', 'was'], are: ['is', 'were'], a: ['an'], an: ['a'], in: ['on', 'at'], on: ['in', 'at'], at: ['in', 'on'], do: ['does'], does: ['do'], has: ['have'], have: ['has'], this: ['these'], these: ['this'], he: ['she'], she: ['he'], his: ['her'], her: ['his'], went: ['go'], did: ['do'] };
+function trapFor(word) {
+  const w = word.toLowerCase();
+  if (TRAPS[w]) return pick(TRAPS[w]);
+  if (/[a-z]{2,}ied$/.test(w)) return w.slice(0, -3) + 'y';
+  if (/[a-z]{2,}([bdgmnpt])\1ed$/.test(w)) return w.slice(0, -3);
+  if (/[a-z]{3,}ed$/.test(w)) return (/[zvcgu]ed$/.test(w) || /[aou]ted$/.test(w)) ? w.slice(0, -1) : w.slice(0, -2);
+  if (/[a-z]{3,}s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1);
+  return null;
+}
+const Build = {
+  start() {
+    const list = shuffle(phrasesFor(S.pack)).slice(0, 6);
+    G = { list, i: 0, firstTry: 0, line: '', tries: 0 };
+    this.next();
+  },
+  scene(t) {
+    if (/\?\s*$/.test(t)) return { cls: 'chat', head: '📱 Message' };
+    if (/\b(was|were|did|went|[a-z]+ed)\b/i.test(t)) return { cls: 'headline', head: '📰 THE SCHOOL NEWS' };
+    return { cls: 'banner', head: '🎌' };
+  },
+  next() {
+    if (G.i >= G.list.length) return finish('Great messages!', '💬'.repeat(Math.max(1, G.firstTry)), G.firstTry + ' de ' + G.list.length + ' mensajes sin ayuda.', () => this.start());
+    dots(G.list.length, G.i);
+    const text = G.list[G.i], m = text.match(/^(.*?)([.!?]*)$/);
+    const words = m[1].split(' ').filter(Boolean), punct = m[2] || '';
+    G.text = text; G.words = words; G.punct = punct; G.pos = 0; G.tries = 0; G.line = text;
+    const sc = this.scene(text);
+    const st = $('stage'); st.innerHTML = '';
+    st.append(el('div', { class: 'speaker' }, el('div', { class: 'who' }, '🧑‍🎨'),
+      el('div', { class: 'bubble' }, el('button', { class: 'say', 'aria-label': 'Escuchar el mensaje', onclick: () => speak(text) }, '🔊'),
+        el('div', { class: 'txt' }, S.pack.l === 1 ? 'Listen and build the message!' : 'Put the words in order to build the message.'))));
+    const scene = el('div', { class: 'msgscene ' + sc.cls, id: 'msgScene' }, el('div', { class: 'mhead' }, sc.head));
+    const slots = el('div', { class: 'slots' });
+    words.forEach((w, k) => { const sl = el('div', { class: 'slot', id: 'slot' + k }, ''); if (k === words.length - 1 && punct) sl.dataset.p = punct; slots.append(sl); });
+    scene.append(slots); st.append(scene);
+    let tiles = words.map((w, k) => ({ w, k }));
+    if (S.pack.l === 3) {
+      const cand = shuffle(words.map(trapFor).filter(Boolean).filter(t => !words.some(w => w.toLowerCase() === t)));
+      cand.slice(0, 1 + rnd(2)).forEach(t => tiles.push({ w: t, trap: true }));
+    }
+    const tl = el('div', { class: 'tiles' });
+    G.tileEls = [];
+    shuffle(tiles).forEach(t => {
+      const b = el('button', { class: 'tile', onclick: () => this.tap(t, b) }, t.w);
+      t.el = b; G.tileEls.push(t); tl.append(b);
+    });
+    st.append(tl);
+    if (S.pack.l === 1) { // first word already in place
+      const first = G.tileEls.find(t => !t.trap && t.w === words[0]); this.place(first, true);
+      setTimeout(() => speak(text), 300);
+    }
+  },
+  place(t, silent) {
+    t.el.classList.add('used'); t.used = true;
+    const s = $('slot' + G.pos); s.textContent = G.words[G.pos] + (s.dataset.p || ''); s.classList.add('filled');
+    if (!silent) speak(G.words[G.pos], 1);
+    G.pos++;
+  },
+  tap(t, b) {
+    if (t.used || G.pos >= G.words.length) return;
+    if (!t.trap && t.w.toLowerCase() === G.words[G.pos].toLowerCase()) {
+      sfx.tap(); this.place(t);
+      if (G.pos >= G.words.length) this.done();
+      return;
+    }
+    G.tries++; sfx.soft();
+    b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle');
+    const sofar = G.words.slice(0, G.pos).join(' ');
+    const say = t.trap ? (sofar ? sofar + '… not ' + t.w + '.' : 'Not ' + t.w + '.') : (sofar ? sofar + '…' : 'Listen: ' + G.text);
+    const tx = document.querySelector('.bubble .txt'); tx.textContent = t.trap ? 'Not “' + t.w + '”. ' + (sofar ? sofar + ' …' : '') : (sofar ? sofar + ' …' : 'Listen again 🔊');
+    speak(say);
+    if (G.tries >= 2) {
+      const nx = G.tileEls.find(x => !x.used && !x.trap && x.w.toLowerCase() === G.words[G.pos].toLowerCase());
+      G.tileEls.forEach(x => x.el.classList.remove('glow')); if (nx) nx.el.classList.add('glow');
+    }
+  },
+  done() {
+    if (G.tries === 0) G.firstTry++;
+    G.tileEls.forEach(x => { if (x.trap) x.el.classList.add('used'); x.el.classList.remove('glow'); });
+    const sc = $('msgScene'); sc.classList.add('done');
+    sc.append(el('div', { class: 'burst' }, '✨🎉✨'));
+    document.querySelector('.bubble .txt').textContent = G.text;
+    sfx.ok(); toast('💬 Great!');
+    speakThen(G.text, () => setTimeout(() => { if (G && G.text) { G.i++; this.next(); } }, 600));
   }
 };
 
