@@ -7,6 +7,6 @@ De tu planeamiento a un juego de inglés. PWA de un solo archivo (HTML + JS, sin
 3. Revisa palabras, emojis y nivel (Pre-K a K, 1.º a 3.º, 4.º a 6.º).
 4. Juega o comparte el enlace: la clase viaja comprimida dentro del enlace (`#g=`).
 
-Juegos: La fonda, Busca y lleva, Detective, Recados en pareja. El error se corrige con una reformulación del personaje, sin quitar puntos.
+Juegos: Shopping, Busca y lleva, Detective, Recados en pareja, ¡Alto, reportero!, Arma el mensaje y Chant del tema. El error se corrige con una reformulación del personaje, sin quitar puntos.
 
 Hecho por JoséWhite's PanaMentorLabs

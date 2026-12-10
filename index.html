@@ -822,7 +822,7 @@ $('btnBig2').onclick = () => setBig(!S.big);
 /* ===================== game catalogue ===================== */
 const usable = (p, kinds) => p.items.filter(i => i.e && i.w && kinds.includes(i.k));
 const GAMES = [
-  { id: 'store', e: '🏪', n: 'La fonda', en: 'The Shop', d: 'Escucha el pedido del cliente, arma la bandeja y entrégala.', need: p => usable(p, SELLABLE).length >= 3, why: 'Necesita 3 palabras de comida, bebida, ropa, juguetes, útiles u objetos.' },
+  { id: 'store', e: '🏪', n: 'Shopping', en: 'Shopping', d: 'Escucha el pedido del cliente, arma la bandeja y entrégala.', need: p => usable(p, SELLABLE).length >= 3, why: 'Necesita 3 palabras de comida, bebida, ropa, juguetes, útiles u objetos.' },
   { id: 'find', e: '🏠', n: 'Busca y lleva', en: 'Find and Bring', d: 'Alguien necesita algo: búscalo en los lugares y llévaselo.', need: p => usable(p, PICKABLE).length >= 3, why: 'Necesita 3 palabras con dibujo.' },
   { id: 'detective', e: '🔎', n: 'Detective', en: 'Who Is It?', d: 'Escucha la descripción y encuentra a la persona. Practica colores, ropa y pelo.', need: () => true },
   { id: 'pairs', e: '🤝', n: 'Recados en pareja', en: 'Partner Errands', d: 'Uno ve la tarjeta y la dice en inglés; el otro lo hace en el cuarto (in, on, under).', need: p => usable(p, PICKABLE).length >= 2, why: 'Necesita 2 palabras con dibujo.' },
