@@ -542,10 +542,27 @@ Places: market, kitchen, supermarket, restaurant`;
 function setBig(v) { S.big = v; store.set('big', v); document.body.classList.toggle('big', v); $('bigState').textContent = v ? 'sí' : 'no'; }
 setBig(S.big);
 
-function show(id) {
+let CUR = null;
+const SCROLL = {};
+function show(id, fromHistory) {
+  if (CUR) SCROLL[CUR] = window.scrollY;
   ['home', 'review', 'student', 'game'].forEach(s => $(s).classList.toggle('hidden', s !== id));
-  window.scrollTo(0, 0);
+  // every in-app screen gets a history entry, so Android's back button returns here instead of closing the app
+  if (!fromHistory) {
+    if (CUR === null) history.replaceState({ s: id }, '', location.href);
+    else if (CUR !== id) history.pushState({ s: id }, '', location.href);
+  }
+  CUR = id;
+  window.scrollTo(0, fromHistory && SCROLL[id] ? SCROLL[id] : 0);
 }
+function goBack() { if (history.state && history.state.s && CUR !== (S.student ? 'student' : 'home')) history.back(); else show(S.student ? 'student' : 'home'); }
+window.addEventListener('popstate', e => {
+  const id = (e.state && e.state.s) || (S.student ? 'student' : 'home');
+  if (CUR === 'game' && id !== 'game') leaveGame();
+  if (id === 'game' && !G) { history.back(); return; }
+  if (id === 'review' && !S.pack) { show('home', true); return; }
+  show(id, true);
+});
 function status(msg, err) { const s = $('status'); s.textContent = msg; s.classList.toggle('err', !!err); }
 
 /* ===================== reading files ===================== */
@@ -815,7 +832,7 @@ $('btnAddPlace').onclick = () => { S.pack.places.push({ w: '', e: '', k: 'place'
 $('btnSugAll').onclick = () => acceptSug(S.pack.sug);
 $('btnAddAbs').onclick = () => { S.pack.abs.push({ w: '', s: '', ev: false }); save(); renderReview(); const ins = $('absList').querySelectorAll('input'); ins[ins.length - 2].focus(); };
 $('btnAddPhr').onclick = () => { if (S.pack.phr.length >= 12) { toast('Máximo 12 frases'); return; } S.pack.phr.push(''); save(); renderReview(); const ins = $('phrList').querySelectorAll('input'); ins[ins.length - 1].focus(); };
-$('btnBackHome').onclick = () => show('home');
+$('btnBackHome').onclick = goBack;
 $('btnBig').onclick = () => setBig(!S.big);
 $('btnBig2').onclick = () => setBig(!S.big);
 
@@ -907,7 +924,8 @@ function startGame(id) {
   ({ store: Store, find: Find, detective: Detective, pairs: Pairs, reporter: Reporter, chant: Chant, build: Build })[id].start();
 }
 function dots(n, i) { const d = $('gDots'); d.innerHTML = ''; for (let k = 0; k < n; k++) d.append(el('i', { class: k < i ? 'done' : k === i ? 'now' : '' })); }
-function exitGame() { try { speechSynthesis.cancel(); } catch (e) {} if (G && G.cleanup) G.cleanup(); G = null; show(S.student ? 'student' : 'review'); }
+function leaveGame() { try { speechSynthesis.cancel(); } catch (e) {} if (G && G.cleanup) G.cleanup(); G = null; }
+function exitGame() { goBack(); }
 $('gBack').onclick = exitGame;
 $('gText').onclick = () => { S.showText = !S.showText; document.querySelectorAll('.bubble').forEach(b => b.classList.toggle('hide-text', !S.showText)); };
 document.addEventListener('keydown', e => {
